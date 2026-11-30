@@ -73,30 +73,45 @@ public class AppDbContext : IdentityDbContext<AppUser>
         }
         private static void Done(DbContext? c)
         {
-            if (c is AppDbContext db && db._catalogTouchedInTransaction) { db._catalogTouchedInTransaction = false; Services.CatalogUi.Invalidate(); }
+            if (c is AppDbContext db && db._catalogTouchedInTransaction) { db._catalogTouchedInTransaction = false; Services.CatalogUi.Invalidate("transaction"); }
         }
     }
 
     // S1.13.2: a write to what the public catalog shows starts a new catalog generation (CatalogUi cache)
-    private bool TouchesCatalog() => ChangeTracker.Entries().Any(e =>
-        e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted &&
-        e.Entity is Package or PackageVersion or Category or Rating or AppUser);
+    // S2.8.10: an account counts only with a field the catalog shows. A sign-in rewrites the account (security stamp,
+    // failed attempts, lockout) and threw the whole catalog away each time: on the data share the next callers waited
+    // seconds for it to be read again.
+    private static readonly string[] UserCatalogFields =
+        { nameof(AppUser.DisplayName), nameof(AppUser.Email), nameof(AppUser.ShowContactPublicly), nameof(AppUser.Status), nameof(AppUser.AvatarFile) };
+
+    /// <summary>The kind of entity whose change the public catalog shows (for the log), or null.</summary>
+    internal string? CatalogTouch()
+    {
+        foreach (var e in ChangeTracker.Entries())
+        {
+            if (e.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+            if (e.Entity is Package or PackageVersion or Category or Rating) return e.Entity.GetType().Name;
+            if (e.Entity is AppUser && (e.State != EntityState.Modified || UserCatalogFields.Any(f => e.Property(f).IsModified)))
+                return nameof(AppUser);
+        }
+        return null;
+    }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        var touch = TouchesCatalog();
-        if (touch && Database.CurrentTransaction is not null) _catalogTouchedInTransaction = true;
+        var touch = CatalogTouch();
+        if (touch is not null && Database.CurrentTransaction is not null) _catalogTouchedInTransaction = true;
         var n = base.SaveChanges(acceptAllChangesOnSuccess);
-        if (touch) Services.CatalogUi.Invalidate();
+        if (touch is not null) Services.CatalogUi.Invalidate(touch);
         return n;
     }
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        var touch = TouchesCatalog();
-        if (touch && Database.CurrentTransaction is not null) _catalogTouchedInTransaction = true;
+        var touch = CatalogTouch();
+        if (touch is not null && Database.CurrentTransaction is not null) _catalogTouchedInTransaction = true;
         var n = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        if (touch) Services.CatalogUi.Invalidate();
+        if (touch is not null) Services.CatalogUi.Invalidate(touch);
         return n;
     }
 

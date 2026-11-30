@@ -49,6 +49,43 @@ public sealed class RequestTiming
     /// <summary>The last (at most 300) requests that took 500 ms or more, newest first.</summary>
     public static List<Slow> RecentSlow() => Recent.Reverse().ToList();
 
+    // S2.8.10: what the process did meanwhile, so a slow request with few database commands can be told apart:
+    // CPU of the whole process since the last slow request, memory, garbage collections, thread pool, catalog renewals
+    private static readonly object StateLock = new();
+    private static DateTime _lastAt = DateTime.UtcNow;
+    private static TimeSpan _lastCpu = Process.GetCurrentProcess().TotalProcessorTime;
+    private static int _lastGen2 = GC.CollectionCount(2);
+
+    internal static string ProcessState()
+    {
+        try
+        {
+            using var p = Process.GetCurrentProcess();
+            var now = DateTime.UtcNow;
+            var cpu = p.TotalProcessorTime;
+            int gen2 = GC.CollectionCount(2);
+            double cpuPct; int gen2Delta; double since;
+            lock (StateLock)
+            {
+                since = Math.Max(0.001, (now - _lastAt).TotalSeconds);
+                cpuPct = (cpu - _lastCpu).TotalSeconds / since / Environment.ProcessorCount * 100;
+                gen2Delta = gen2 - _lastGen2;
+                _lastAt = now; _lastCpu = cpu; _lastGen2 = gen2;
+            }
+            var gc = GC.GetGCMemoryInfo();
+            ThreadPool.GetAvailableThreads(out var freeWorkers, out _);
+            ThreadPool.GetMaxThreads(out var maxWorkers, out _);
+            return $"cpu {cpuPct:0}% of {Environment.ProcessorCount} core(s) over {since:0}s, working set {p.WorkingSet64 / 1048576} MB, " +
+                   $"heap {GC.GetTotalMemory(false) / 1048576} MB of {gc.TotalAvailableMemoryBytes / 1048576} MB available, " +
+                   $"gen2 GCs {gen2Delta}, pause {gc.PauseTimePercentage:0.#}%, threads {ThreadPool.ThreadCount} busy {maxWorkers - freeWorkers} " +
+                   $"queued {ThreadPool.PendingWorkItemCount}, catalog renewals 5 min {Services.CatalogUi.RecentInvalidations(TimeSpan.FromMinutes(5))}";
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            return "process state unavailable";
+        }
+    }
+
     /// <summary>The middleware: header on every response, a warning for slow requests.</summary>
     public static async Task Middleware(HttpContext ctx, Func<Task> next, ILogger log, int slowMs)
     {
@@ -71,8 +108,9 @@ public sealed class RequestTiming
                 while (Recent.Count > 300) Recent.TryDequeue(out _);
             }
             if (sw.ElapsedMilliseconds >= slowMs)
-                log.LogWarning("Slow request {Method} {Path} -> {Status}: {TotalMs} ms, database {DbMs:0} ms in {Count} commands, slowest {SlowMs:0} ms: {Sql}",
-                    ctx.Request.Method, ctx.Request.Path.Value, ctx.Response.StatusCode, sw.ElapsedMilliseconds, t.DbMs, t.Count, t.SlowestMs, t.SlowestSql ?? "-");
+                log.LogWarning("Slow request {Method} {Path} -> {Status}: {TotalMs} ms, database {DbMs:0} ms in {Count} commands, slowest {SlowMs:0} ms: {Sql} | {Process}",
+                    ctx.Request.Method, ctx.Request.Path.Value, ctx.Response.StatusCode, sw.ElapsedMilliseconds, t.DbMs, t.Count, t.SlowestMs, t.SlowestSql ?? "-",
+                    ProcessState());
         }
     }
 }

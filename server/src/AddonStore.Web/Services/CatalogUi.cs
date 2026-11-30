@@ -117,7 +117,34 @@ public static class CatalogUi
     private static readonly TimeSpan CacheAge = TimeSpan.FromMinutes(10);
 
     /// <summary>Drops the cached catalogs (a write to packages, versions, categories, ratings or accounts).</summary>
-    public static void Invalidate() => Interlocked.Increment(ref _generation);
+    public static void Invalidate() => Invalidate("other");
+
+    /// <summary>S2.8.10: the same, with what caused it (shown with slow requests, so a stream of new generations stands out).</summary>
+    public static void Invalidate(string reason)
+    {
+        Interlocked.Increment(ref _generation);
+        lock (InvalidationLog)
+        {
+            InvalidationLog.Enqueue((DateTime.UtcNow, reason.Length > 40 ? reason[..40] : reason));
+            while (InvalidationLog.Count > 200) InvalidationLog.Dequeue();
+        }
+    }
+
+    private static readonly Queue<(DateTime At, string Reason)> InvalidationLog = new();
+
+    /// <summary>New generations in the last <paramref name="window"/>, grouped by cause, e.g. "3 (PackageVersion 2, AppUser 1)".</summary>
+    public static string RecentInvalidations(TimeSpan window)
+    {
+        var since = DateTime.UtcNow - window;
+        List<string> reasons;
+        lock (InvalidationLog) reasons = InvalidationLog.Where(x => x.At >= since).Select(x => x.Reason).ToList();
+        if (reasons.Count == 0) return "0";
+        return $"{reasons.Count} ({string.Join(", ", reasons.GroupBy(r => r).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))})";
+    }
+
+    // S2.8.10: one build per catalog key at a time; whoever comes meanwhile waits for it instead of building the same
+    // catalog again (on one CPU core parallel builds of every language made each other slow)
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> Builds = new();
 
     // S2.0.2: other answers that are the same for every caller (JSON catalog without customer codes, categories),
     // under the same rules: a new generation on writes, at most a minute old
@@ -143,10 +170,20 @@ public static class CatalogUi
         var gen = Interlocked.Read(ref _generation);
         if (_cache.TryGetValue(key, out var hit) && hit.Gen == gen && DateTime.UtcNow - hit.At < CacheAge)
             return new List<CatalogItem>(hit.Items);   // callers add and remove entries: a copy each
-        var items = await LoadAsync(db, culture, includeBeta, binOk);
-        if (_cache.Count > 200) _cache.Clear();   // any "lang" value makes a key: keep it small
-        _cache[key] = (gen, DateTime.UtcNow, items);
-        return new List<CatalogItem>(items);
+        if (Builds.Count > 200) Builds.Clear();
+        var gate = Builds.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync();
+        try
+        {
+            gen = Interlocked.Read(ref _generation);
+            if (_cache.TryGetValue(key, out hit) && hit.Gen == gen && DateTime.UtcNow - hit.At < CacheAge)
+                return new List<CatalogItem>(hit.Items);   // built meanwhile by the caller before
+            var items = await LoadAsync(db, culture, includeBeta, binOk);
+            if (_cache.Count > 200) _cache.Clear();   // any "lang" value makes a key: keep it small
+            _cache[key] = (gen, DateTime.UtcNow, items);
+            return new List<CatalogItem>(items);
+        }
+        finally { gate.Release(); }
     }
 
     private static async Task<List<CatalogItem>> LoadAsync(AppDbContext db, string culture, bool includeBeta, bool binOk)

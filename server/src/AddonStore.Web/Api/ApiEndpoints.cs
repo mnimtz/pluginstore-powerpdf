@@ -55,6 +55,7 @@ public static class ApiEndpoints
             var versions = await db.PackageVersions
                 .Where(v => v.PackageId == SubmissionService.ClientPackageId &&
                             (v.Status == VersionStatus.Live || v.Status == VersionStatus.Beta))
+                .AsNoTracking().Select(PackageVersion.Light)   // S2.8.10: without the review columns (were 1.5 s per download)
                 .ToListAsync();
             var cmp = new SemVerComparer();
             var pick = versions.Where(v => v.Status == VersionStatus.Live).OrderByDescending(v => v.Version, cmp).FirstOrDefault()
@@ -1850,7 +1851,8 @@ public static class ApiEndpoints
             if (!ctx.User.IsInRole("Admin"))
                 return Results.Json(new { ok = false, error = new { code = "ADMIN_ONLY", message = "Only administrators see the request timings.", hint = "Use an admin account or token." } }, statusCode: 403);
             return Results.Json(new { ok = true, data = new { since = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime(),
-                requests = AddonStore.Web.Data.RequestTiming.RecentSlow() } });
+                requests = AddonStore.Web.Data.RequestTiming.RecentSlow(),
+                process = AddonStore.Web.Data.RequestTiming.ProcessState() } });   // S2.8.10: CPU, memory, thread pool, catalog renewals
         }).RequireAuthorization("AdminOnly");
 
         // S2.0.3: HEAD on the manual download (link checkers, download managers): available or not, nothing built or counted
