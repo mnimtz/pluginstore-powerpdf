@@ -74,14 +74,7 @@ public class BackupService
             {
                 src.Open(); dst.Open();
                 src.BackupDatabase(dst);
-                // Send to: transfers are not backed up on purpose (concept, Okt 9, 2026). Their
-                // rows hold the wrapped document keys; VACUUM so no free page keeps them. Contacts,
-                // devices, lists and quick targets stay in the backup.
-                using var strip = dst.CreateCommand();
-                strip.CommandText =
-                    "DELETE FROM SendToEnvelopes WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'SendToEnvelopes');" +
-                    "DELETE FROM SendToTransfers WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'SendToTransfers');";
-                try { strip.ExecuteNonQuery(); } catch (SqliteException) { }   // older schema without the tables
+                // the copy is compacted (local temp file, quick): free pages, e.g. of dropped tables, stay out of the backup
                 using var vacuum = dst.CreateCommand();
                 vacuum.CommandText = "VACUUM;";
                 vacuum.ExecuteNonQuery();
@@ -106,8 +99,7 @@ public class BackupService
                 // Everything the server keeps lives in pluginstore.db (users, roles, tokens, settings,
                 // categories, catalog entries, audit) and these folders: packages (incl. *.source.zip),
                 // avatars, devkit, keys. New data must land in one of them, or be added here.
-                // Not backed up on purpose: data/geo (DB-IP databases, downloaded again by GeoService);
-                // Send to transfers (rows and the encrypted blocks in their own blob container).
+                // Not backed up on purpose: data/geo (DB-IP databases, downloaded again by GeoService).
                 // UAT environments (S1.21.0): paired UATs, pairing code hashes and the federation keys are in
                 // pluginstore.db (keys protected by keys/); the replay list of nonces lives only in memory.
                 contents = new[] { "pluginstore.db", "packages/ (packages and source code)", "avatars/", "logos/ (customer page logos and banner images, S2.8.6/S2.8.7)", "devkit/",

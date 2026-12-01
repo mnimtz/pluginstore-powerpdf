@@ -41,7 +41,6 @@ public class MaintenanceGateTests
     [InlineData("/Admin/Settings", false)]
     [InlineData("/a/smartbookmarks", false)]
     [InlineData("/api/federation/handover", false)]
-    [InlineData("/sendto/transfers", false)]
     public void Open_paths(string path, bool open) => Assert.Equal(open, MaintenanceGate.IsOpen(new PathString(path)));
 
     [Fact]

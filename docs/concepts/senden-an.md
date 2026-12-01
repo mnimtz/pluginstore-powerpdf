@@ -1,5 +1,9 @@
 # Konzept: „Senden an" (Dokumente an eigene Kontakte in Power PDF)
 
+> **Entfernt mit S2.8.11 (Dec 1, 2026):** „Senden an" ist nicht für das Business-Angebot vorgesehen und
+> nicht mehr Teil des Add-on Stores. Der Server-Teil (S1.17.0 bis S2.8.10) und seine Daten sind gelöscht;
+> dieses Konzept bleibt nur als Nachweis der damaligen Planung.
+
 Stand: Okt 9, 2026 · Status: Entwurf zur Besprechung (noch nichts umgesetzt)
 Grundprinzip: **Einladung und gegenseitige Bestätigung**. Jeder baut sein
 eigenes Adressbuch auf; der Server braucht dafür kaum Admin-Arbeit.

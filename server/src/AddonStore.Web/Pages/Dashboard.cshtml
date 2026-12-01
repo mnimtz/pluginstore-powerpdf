@@ -60,7 +60,7 @@
 @{
     int all = Model.Rows.Count, pending = Model.Rows.Count(r => r.Pending),
         live = Model.Rows.Count(r => r.Live is not null), offline = Model.Rows.Count(r => !r.InStore),
-        beta = Model.Rows.Count(r => r.Beta is not null), privCount = Model.Rows.Count(r => r.Pkg.Visibility == "private");
+        beta = Model.Rows.Count(r => r.BetaAhead), privCount = Model.Rows.Count(r => r.Pkg.Visibility == "private");
     var rowsPer = AddonStore.Web.Services.Paging.Size(ViewContext.HttpContext.Request);
     var qEnc = Uri.EscapeDataString(Model.Q ?? "");   // review S1.20.2: "a#b" or "&" in a search
     var sizeQ = rowsPer != AddonStore.Web.Services.Paging.Sizes[0] ? "&size=" + rowsPer : "";   // chips and search keep the rows per page

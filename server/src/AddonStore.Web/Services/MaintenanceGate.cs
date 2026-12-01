@@ -65,8 +65,7 @@ public static class MaintenanceGate
         var until = await ServerMode.UntilAsync(settings);
         ctx.Response.Headers.RetryAfter = RetryAfterSeconds(until, DateTime.UtcNow).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var path = ctx.Request.Path;
-        // the SendTo invitation page is a browser form: it gets the explanation page like the other web forms
-        if (path.StartsWithSegments("/api") || (path.StartsWithSegments("/sendto") && !path.StartsWithSegments("/sendto/invite")))
+        if (path.StartsWithSegments("/api"))
         {
             ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             await ctx.Response.WriteAsJsonAsync(new

@@ -145,9 +145,8 @@ builder.Services.AddRazorPages(o =>
         o.Conventions.AuthorizePage("/Admin/Settings", "PageAdmin");
         o.Conventions.AuthorizePage("/Admin/Backup", "PageAdmin");
         o.Conventions.AuthorizePage("/Admin/Categories", "PageAdmin");
-        o.Conventions.AuthorizePage("/Admin/SendTo", "PageAdmin");
         o.Conventions.AuthorizePage("/Admin/GitScan", "PageUser");    // S2.8.0: admins; emergency users only "Take out of service"
-        o.Conventions.AuthorizePage("/Admin/Uat", "PageAdmin");      // UAT environments (S1.21.0)   // "Send to" (S1.17.0 draft)
+        o.Conventions.AuthorizePage("/Admin/Uat", "PageAdmin");      // UAT environments (S1.21.0)
         o.Conventions.AuthorizePage("/Admin/Rules", "PageUser");        // read: everyone signed in; edit: admins (S1.0.9)
         o.Conventions.AuthorizePage("/Admin/Docs", "PageUser");         // every document in one place (S1.0.12)
         o.Conventions.AddPageRoute("/Admin/Docs", "Docs");               // short address for developers (S1.0.13)
@@ -222,10 +221,6 @@ builder.Services.AddScoped<VersionActionService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<SourceService>();
 builder.Services.AddScoped<IAppEmailSender, ResendEmailSender>();
-// "Senden an" (docs/concepts/senden-an.md)
-builder.Services.AddScoped<SendToStorage>();
-builder.Services.AddScoped<SendToService>();
-builder.Services.AddHostedService<SendToMaintenance>();
 // "Git & Veracode" (S2.8.0, docs/konzept-git-veracode.md): own settings page, own tables, emergency brake
 builder.Services.AddScoped<CustomerPageService>();   // S2.8.6: customer catalog pages (/finance)
 builder.Services.AddScoped<AddonStore.Web.Services.GitScan.GitScanConfig>();
@@ -270,8 +265,6 @@ using (var scope = app.Services.CreateScope())
     await AddonStore.Web.Data.SchemaUpgrade.RunAsync(scope.ServiceProvider);
     await app.Services.GetRequiredService<SetupGate>().InitAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     await AddonStore.Web.Validation.RuleCatalog.LoadAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
-    // "Send to": the public documents describe it only while the master switch is on
-    await scope.ServiceProvider.GetRequiredService<SendToService>().ConfigAsync();
     // UAT mode: portal band and catalog "environment" read it without a database round trip
     await scope.ServiceProvider.GetRequiredService<FederationService>().InitAsync();
     startLog.LogInformation("Startup: database ready after {Ms} ms", clock.ElapsedMilliseconds);
@@ -388,7 +381,6 @@ app.Use(async (ctx, next) =>
 {
     if (!setupDone && !ctx.Request.Path.StartsWithSegments("/Setup")
                    && !ctx.Request.Path.StartsWithSegments("/api")
-                   && !ctx.Request.Path.StartsWithSegments("/sendto")
                    && !ctx.Request.Path.StartsWithSegments("/css")
                    && !ctx.Request.Path.StartsWithSegments("/img"))
     {
@@ -463,7 +455,7 @@ app.MapGet("/avatar/{id}", (string id) =>
 app.MapRazorPages();
 app.MapEntraSignIn();
 app.MapApi();
-app.MapSendTo();
+app.MapSendToRetired();   // S2.8.11: "Send to" is no longer offered (Api/SendToRetired.cs)
 app.MapGitScan();
 app.MapFederation();
 

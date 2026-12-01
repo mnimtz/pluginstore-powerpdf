@@ -302,8 +302,6 @@ public class SettingsModel : PageModel
         await LoadAsync();
     }
 
-    /// <summary>"Send to" master switch (S1.17.0 draft): the only "Send to" control left while it is off.</summary>
-    public bool SendToEnabled { get; private set; }
     // UAT environments (S1.22.1): mode and test system marking under Features; pairing on /Admin/Uat
     public bool UatIsChild { get; private set; }
     public bool UatMarkedAsTest { get; private set; }
@@ -320,26 +318,6 @@ public class SettingsModel : PageModel
             NoticeKind = "error";
             TestDetail = r.Code + ": " + r.Message;
         }
-        View = "features";
-        await LoadAsync();
-    }
-    public bool SendToStorageReady { get; private set; }
-
-    public async Task OnPostFeaturesAsync(bool sendTo, [FromServices] SendToService sendToSvc, [FromServices] SendToStorage storage)
-    {
-        var admin = await _users.GetUserAsync(User);
-        if (sendTo && !await storage.IsConfiguredAsync())
-        {
-            // Without document storage it cannot run: the storage is set on the
-            // Send to page, which is only reachable while switched on, so the
-            // switch turns on and the page asks for the storage first.
-            Notice = "Send to is on. Set the document storage now (Send to → Settings); until then the add-on stays hidden.";
-            NoticeKind = "error";
-        }
-        else Notice = "Settings saved.";
-        await _settings.SetAsync(SendToService.EnabledKey, sendTo ? "true" : "false");
-        if (!sendTo) await sendToSvc.DropAllWaitingAsync();   // waiting documents are deleted when switched off
-        await _audit.LogAsync(admin!.DisplayName, "settings.changed", SendToService.EnabledKey, sendTo ? "on" : "off");
         View = "features";
         await LoadAsync();
     }
@@ -657,16 +635,13 @@ public class SettingsModel : PageModel
             var h = (string?)Request.Query["handler"] ?? "";
             View = h.StartsWith("Ip") || h.StartsWith("Inv") ? "privacy" : h.StartsWith("Ai") ? "ai" : h is "Email" or "TestMail" ? "email"
                  : h.StartsWith("Entra") ? "entra"
-                 : h == "Notifications" ? "notifications" : h == "Reset" ? "reset" : h == "StoreAccess" ? "store" : h == "Features" ? "features"
+                 : h == "Notifications" ? "notifications" : h == "Reset" ? "reset" : h == "StoreAccess" ? "store" : h == "UatMode" ? "features"
                  : h.StartsWith("Pp") ? "updates" : "server";
         }
         StoreModes = await StoreAccess.AllowedModesAsync(_settings);
-        var sendCfg = HttpContext.RequestServices.GetRequiredService<SendToService>();
-        SendToEnabled = (await sendCfg.ConfigAsync()).Enabled;
         UatIsChild = FederationService.IsChild;
         UatMarkedAsTest = FederationService.MarkedAsTest;
         UatMirrorDaily = await _settings.GetAsync(FederationService.MirrorDailyKey) == "true";
-        SendToStorageReady = await HttpContext.RequestServices.GetRequiredService<SendToStorage>().IsConfiguredAsync();
         InvOn = await _settings.GetAsync(InventoryService.EnabledKey) == "on";
         InvConfirmedBy = await _settings.GetAsync(InventoryService.ConfirmedByKey);
         InvConfirmedAt = DateTime.TryParse(await _settings.GetAsync(InventoryService.ConfirmedAtKey), System.Globalization.CultureInfo.InvariantCulture,

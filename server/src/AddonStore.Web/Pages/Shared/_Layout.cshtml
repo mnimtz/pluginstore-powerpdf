@@ -4,7 +4,6 @@
 @using System.Globalization
 @inject AddonStore.Web.Api.AppVersion AppVer
 @inject AddonStore.Web.Services.InventoryService InvNav
-@inject AddonStore.Web.Services.SendToService SendToNav
 @inject AddonStore.Web.Services.SettingsService ModeSettings
 @inject IConfiguration ModeConfig
 <!DOCTYPE html>
@@ -36,8 +35,6 @@
     var shell = SignInManager.IsSignedIn(User) && AddonStore.Web.Services.Shell.Sidebar(Context) && ViewData["PublicPage"] is not true;
     // "Existing customers" only exists while the evaluation is switched on (Settings, data protection; S1.10.0)
     var invNav = SignInManager.IsSignedIn(User) && User.IsInRole("Admin") && await InvNav.EnabledAsync();
-    // "Send to": menu only while the master switch is on (off = every hint disappears)
-    var sendNav = SignInManager.IsSignedIn(User) && User.IsInRole("Admin") && (await SendToNav.ConfigAsync()).Enabled;
     var origin = (host.Host is "localhost" or "127.0.0.1" ? Context.Request.Scheme : "https") + "://" + host;
     // shared by both navigations (S1.18.0): who is signed in, the counters, where we are
     var signedIn = SignInManager.IsSignedIn(User);
@@ -53,8 +50,8 @@
     bool At(params string[] prefixes) => prefixes.Any(p => pathS.Equals(p, StringComparison.OrdinalIgnoreCase) || pathS.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase));
     string On(params string[] prefixes) => At(prefixes) ? "active" : "";
     var backS = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
-    // S1.18.0: problem reports, Send to and the audit log live under Settings for admins
-    var settingsArea = isAdminS && At("/Admin/Settings", "/Admin/Backup", "/Admin/Categories", "/Admin/Rules", "/Issues", "/Admin/SendTo", "/Admin/Audit", "/Admin/GitScan");
+    // S1.18.0: problem reports and the audit log live under Settings for admins
+    var settingsArea = isAdminS && At("/Admin/Settings", "/Admin/Backup", "/Admin/Categories", "/Admin/Rules", "/Issues", "/Admin/Audit", "/Admin/GitScan");
     var deliveryArea = At("/Customers", "/Customer", "/Templates", "/Admin/Inventory");
     var helpArea = At("/Docs", "/Admin/Docs", "/Developer") || (!isAdminS && At("/Admin/Rules"));
 }
@@ -196,10 +193,6 @@ else if (serverMode == "maintenance")
                 @if (settingsArea)
                 {
                     <a class="sub @On("/Issues")" href="/Issues"><span>@L["Problem reports"]</span>@if (openS > 0) { <span class="nav-count" title="@L["New problem reports"]">@openS</span> }</a>
-                    @if (sendNav)
-                    {
-                        <a class="sub @On("/Admin/SendTo")" href="/Admin/SendTo">@L["Send to"]</a>
-                    }
                     <a class="sub @On("/Admin/GitScan")" href="/Admin/GitScan">@L["Git & Veracode"]</a>
                     <a class="sub @On("/Admin/Audit")" href="/Admin/Audit">@L["Audit"]</a>
                     @foreach (var (key, label) in AddonStore.Web.Pages.Admin.SettingsModel.Views)
@@ -269,10 +262,6 @@ else
                         <div class="user-pop drop-pop">
                             <a class="@On("/Admin/Settings")" href="/Admin/Settings">@L["Settings"]</a>
                             <a class="@On("/Issues")" href="/Issues"><span>@L["Problem reports"]</span>@if (openS > 0) { <span class="nav-count" title="@L["New problem reports"]">@openS</span> }</a>
-                            @if (sendNav)
-                            {
-                                <a class="@On("/Admin/SendTo")" href="/Admin/SendTo">@L["Send to"]</a>
-                            }
                             <a class="@On("/Admin/GitScan")" href="/Admin/GitScan">@L["Git & Veracode"]</a>
                             <a class="@On("/Admin/Audit")" href="/Admin/Audit">@L["Audit"]</a>
                             <hr />

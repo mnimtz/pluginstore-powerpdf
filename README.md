@@ -660,6 +660,8 @@ name as a heading, id and version, and the short description; the submitter bloc
 
 **Speed on the small plan (S2.8.10, Nov 30, 2026):** visitors saw page loads of 2 to 15 s now and then (production runs on one instance, Basic B1 with 1 vCPU until Nov 30, 2026, then B2). Three causes in the code: every change to an account, a sign-in included (security stamp, failed attempts), started a new catalog generation, and the next callers waited for the catalog to be read again over the data share; parallel callers then built the same catalog several times on one core; the store client MSI download read every client version with its review columns (1.5 to 2 s each). Now an account counts only with a field the catalog shows (`AppDbContext.CatalogTouch`), one build per catalog key at a time (`CatalogUi`), the MSI download reads the light rows. Every new catalog generation is kept with its cause, and a slow request (Storage:SlowRequestMs) logs CPU, memory, garbage collections, thread pool and the catalog renewals of the last 5 minutes; `GET /api/admin/timing` returns the same as `process`. Tests `CatalogCacheTests`.
 
+**Tidy-up, beta filter (S2.8.11, Dec 1, 2026):** "Send to" is out of the server (see the section *Send to* below): add-on API, invitation page, admin pages, the switch under *Settings → Features*, agent guide and OpenAPI section, 61 texts in every language and the backup special case. At start-up the server drops the ten `SendTo*` tables and the `SendTo.*` settings once (`SchemaUpgrade.DropSendTo`, also after restoring an older backup); the backup copy is compacted so freed pages stay out. The document storage of the feature (its own Blob storage account) is not touched by the server; remove it in Azure. Plug-ins list: the chip *Beta* and its count only take add-ons whose beta version is newer than the live one, as the status badge and the catalog do; an older beta version left behind when a newer one went live no longer counts. Tests `SendToRemovalTests`.
+
 **Customer codes of your own (S2.8.5, Nov 25, 2026):** admins may choose a readable customer-wide code instead of a generated one, for example `FINANCE` for a campaign or a theme (customer page: field "Code of your own"; API `POST /api/customers/{cid}/codes` with `"code"`). Letters, digits and hyphens, 5 to 32 letters and digits with at least one letter; case and hyphens do not count, like every code; unique (`CODE_TAKEN`), an expired or revoked row with the same code is taken over. Everybody who enters it in the store window gets the customer's deliveries (with "limit the catalog" exactly those add-ons); store clients accept such codes already. Because a word can be guessed it is refused while the customer receives private add-ons (`CODE_PRIVATE_DELIVERY`), and `CustomerService.GrantsCoreAsync` never lets a code of your own unlock a private add-on delivered later. New column `CustomerCodes.Manual`; the code lookup now accepts 5 to 32 letters and digits besides the generated 20. Server test `ManualCodeTests`.
 
 **AI Plug-in interface for developers (S2.8.4, Nov 24, 2026):** an assistant that wanted to connect its add-on to the AI Plug-in found only an empty developer kit. The store now serves the interface itself: `GET /api/sdk/aiservices.h` and `/api/sdk/aiservices_client.h` (MIT, identical to `AiCore/include`), the agent guide has the section "Using the AI Plug-in from your add-on" (quick start, rules, capabilities, limits, status reactions, what the store expects for compliance and privacy), `GET /api/devkit` always lists the store's own SDK files (`sdk`) and no longer answers only "empty".
@@ -1405,36 +1407,14 @@ the source ZIP and the upload package:
 powershell -ExecutionPolicy Bypass -File make-ppak.ps1 -Package .\ppak -Source . -Out .\dist
 ```
 
-## Send to (S1.17.0)
+## Send to (S1.17.0 to S2.8.10, removed)
 
-"Send to" lets Power PDF users exchange documents with confirmed contacts
-(invitation by e-mail, mutual confirmation). Documents are encrypted on the
-sending PC; the server keeps only ciphertext until the recipient collects it.
-Concept: `docs/concepts/senden-an.md`. Add-on and test tools: separate
-repository `C:\Claude\SendTo` (spike).
-
-- Switch: *Settings → Features → Send to* (off by default). While it is off,
-  the menu, the agent guide section, the OpenAPI paths and the add-on
-  disappear, and waiting documents are deleted.
-- Admin menu *Send to*: overview, reports, blocks, settings (retention 1 hour
-  to 30 days, limits, undo window) and the document storage (own Blob
-  container; connection string or SAS URL, stored encrypted; "Test
-  connection" checks write/read/delete, public access and soft delete).
-- Device API `/api/sendto/*` (token `Bearer stdev_...`), invitation page
-  `/sendto/invite/{token}` (the button accepts, opening the link does not).
-- Data: tables `SendTo*` in the database. The backup keeps users, devices,
-  contacts, blocks, reports, lists and quick targets; transfers and their
-  envelopes are removed from the backup copy (VACUUM included), and the
-  document blocks live only in the document storage. After a restore the
-  maintenance job deletes blocks no open transfer knows (older than 1 hour).
-- Network: no new port. Add-ons talk HTTPS 443 to the store address (system
-  proxy honoured), outbound only; clients never reach the Blob storage, the
-  server relays 1 MiB blocks. If the storage account has a network firewall,
-  allow the web app (VNet integration or its outbound IPs). A later switch to
-  server-sent events needs a heartbeat below the 230 s idle limit of Azure
-  App Service.
-- Development: `SendTo__Storage=local` uses `data/sendto-dev` instead of Blob;
-  `/sendto/dev/mails` and `/sendto/dev/config` exist only in Development.
+"Send to" (documents between confirmed contacts in Power PDF) was part of the
+server from S1.17.0 to S2.8.10. It is not meant for the business offering and
+was taken out in S2.8.11: code, admin pages, texts, documentation and, once at
+start-up, its tables and settings. Installed copies of the add-on get
+`503 SENDTO_DISABLED` on `/api/sendto/*` (the answer they know for a
+switched-off service), old invitation links a short page (410).
 
 ## UAT environments (S1.21.0)
 

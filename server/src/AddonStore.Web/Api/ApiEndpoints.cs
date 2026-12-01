@@ -213,9 +213,7 @@ public static class ApiEndpoints
                     "POST /api/packages/{id}/rollback  back to the last good version: newest live version withdrawn, the earlier one live (admins)",
                     "POST /api/git/webhook            webhook of the linked git server (signature X-Hub-Signature-256; set up under Git & Veracode)",
                     "GET  /api/tools/make-ppak.ps1    offline packer: .ppak and the upload package (.ppak + source ZIP) for a manual upload on the website"
-                }.Concat(SendToService.DocsVisible
-                    ? new[] { "*    /api/sendto/*                Send to: device API of the Send to add-on (see the agent guide, section Send to)" }
-                    : Array.Empty<string>()).ToArray()
+                }
             }
         }));
 

@@ -207,7 +207,7 @@ public static class SchemaUpgrade
                 "AND NOT EXISTS (SELECT 1 FROM AppSettings WHERE \"Key\" = 'Migration.S160')",
             // S1.13.1: from now on the migration above is done
             "INSERT INTO AppSettings (\"Key\", \"Value\") SELECT 'Migration.S160', 'done' WHERE NOT EXISTS (SELECT 1 FROM AppSettings WHERE \"Key\" = 'Migration.S160')"
-        }.Concat(SendToSchema.Statements).Concat(FederationSchema.Statements).Concat(GitScanSchema.Statements))
+        }.Concat(FederationSchema.Statements).Concat(GitScanSchema.Statements))
         {
             // Only what is missing runs (S0.18.1): on the network share every statement
             // costs a round trip and every write a lock and a journal file, and a failing
@@ -225,6 +225,9 @@ public static class SchemaUpgrade
         // S2.0.2: small columns of PackageVersions before the large reports (once; see VersionTableLayout)
         VersionTableLayout.Ensure(db, log);
 
+        // S2.8.11: "Send to" is no longer part of the store
+        DropSendTo(db, schema, log);
+
         await CategoryService.SeedAsync(db, services.GetRequiredService<IStringLocalizer<SharedResource>>());
 
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
@@ -234,6 +237,31 @@ public static class SchemaUpgrade
     }
 
     private sealed record Schema(HashSet<string> Objects, HashSet<string> Columns);
+
+    /// <summary>The tables of the former "Send to" feature (S1.17.0 to S2.8.10).</summary>
+    internal static readonly string[] SendToTables =
+    {
+        "SendToEnvelopes", "SendToTransfers", "SendToQuicks", "SendToLists", "SendToReports",
+        "SendToBlocks", "SendToContacts", "SendToInvitations", "SendToDevices", "SendToUsers",
+    };
+
+    /// <summary>
+    /// S2.8.11: drops the tables and settings of the former "Send to" feature once (also after a restore of an older
+    /// backup). Runs only while one of the tables still exists; the waiting documents in the blob container of the
+    /// feature are not touched here (that storage account is removed in Azure).
+    /// </summary>
+    internal static void DropSendTo(AppDbContext db, ILogger log) => DropSendTo(db, ReadSchema(db), log);
+
+    private static void DropSendTo(AppDbContext db, Schema schema, ILogger log)
+    {
+        var present = SendToTables.Where(schema.Objects.Contains).ToList();
+        if (present.Count == 0) return;
+        using var tx = db.Database.BeginTransaction();
+        foreach (var t in present) db.Database.ExecuteSqlRaw($"DROP TABLE IF EXISTS \"{t}\"");   // names from the fixed list above
+        db.Database.ExecuteSqlRaw("DELETE FROM AppSettings WHERE \"Key\" LIKE 'SendTo.%'");
+        tx.Commit();
+        log.LogInformation("Startup: removed the former Send to data ({Count} tables)", present.Count);
+    }
 
     /// <summary>All tables, indexes and "Table.Column" names in one query.</summary>
     private static Schema ReadSchema(AppDbContext db)
