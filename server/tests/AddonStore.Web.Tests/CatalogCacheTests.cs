@@ -62,6 +62,29 @@ public class CatalogCacheTests : IDisposable
         Assert.Equal("AppUser", Change(u => u.Email = "other@example.org"));
     }
 
+    // S2.8.12: a highlight (a change to the add-on alone) must not read every version again
+    [Theory]
+    [InlineData("Package", true)]
+    [InlineData("Category", true)]
+    [InlineData("Rating", true)]
+    [InlineData("AppUser", true)]
+    [InlineData("PackageVersion", false)]
+    [InlineData("transaction", false)]
+    [InlineData("other", false)]
+    public void OnlyVersionWritesRenewTheVersionRows(string reason, bool keeps) =>
+        Assert.Equal(keeps, CatalogUi.KeepsVersionRows(reason));
+
+    [Fact]
+    public void A_save_with_a_version_and_its_package_counts_as_a_version_change()
+    {
+        using var scope = _sp.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Packages.Add(new Package { Id = "com.example.a", OwnerId = "u1" });
+        db.PackageVersions.Add(new PackageVersion { PackageId = "com.example.a", Version = "1.0.0" });
+        db.ChangeTracker.DetectChanges();
+        Assert.Equal("PackageVersion", db.CatalogTouch());
+    }
+
     [Fact]
     public void RenewalsAreCountedWithTheirCause()
     {

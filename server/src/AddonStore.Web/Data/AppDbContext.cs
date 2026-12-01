@@ -74,16 +74,20 @@ public class AppDbContext : IdentityDbContext<AppUser>
         { nameof(AppUser.DisplayName), nameof(AppUser.Email), nameof(AppUser.ShowContactPublicly), nameof(AppUser.Status), nameof(AppUser.AvatarFile) };
 
     /// <summary>The kind of entity whose change the public catalog shows (for the log), or null.</summary>
+    /// <remarks>S2.8.12: a version wins over everything else, because only then the cached version rows are read again.</remarks>
     internal string? CatalogTouch()
     {
+        string? found = null;
         foreach (var e in ChangeTracker.Entries())
         {
             if (e.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
-            if (e.Entity is Package or PackageVersion or Category or Rating) return e.Entity.GetType().Name;
-            if (e.Entity is AppUser && (e.State != EntityState.Modified || UserCatalogFields.Any(f => e.Property(f).IsModified)))
-                return nameof(AppUser);
+            if (e.Entity is PackageVersion) return nameof(PackageVersion);
+            if (found is not null) continue;
+            if (e.Entity is Package or Category or Rating) found = e.Entity.GetType().Name;
+            else if (e.Entity is AppUser && (e.State != EntityState.Modified || UserCatalogFields.Any(f => e.Property(f).IsModified)))
+                found = nameof(AppUser);
         }
-        return null;
+        return found;
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

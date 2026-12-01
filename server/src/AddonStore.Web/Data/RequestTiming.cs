@@ -159,7 +159,7 @@ public static class LightVersions
     /// <summary>Copies of the light rows of every version (all statuses).</summary>
     public static async Task<List<PackageVersion>> AllAsync(AppDbContext db)
     {
-        var gen = Services.CatalogUi.Generation;
+        var gen = Services.CatalogUi.VersionGeneration;   // S2.8.12: only writes that may touch versions
         Task<List<PackageVersion>> task;
         lock (Gate)
         {
@@ -189,12 +189,39 @@ public static class LightVersions
         return await LoadWith(scope.ServiceProvider.GetRequiredService<AppDbContext>(), gen);
     }
 
+    // S2.8.12: manifest and changelog of a version never change after the upload (SubmissionService writes them once),
+    // and they are most of what a light row weighs (about 20 KB a version). They are read once per version and kept
+    // here, keyed by id and package hash (a restore may bring other rows under the same id); a reload reads the small
+    // columns only. On production reading every manifest again over the data share took 12 to 16 s.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int Id, string Sha), (string Changelog, string Manifest)> Texts = new();
+
     private static async Task<List<PackageVersion>> LoadWith(AppDbContext db, long gen)
     {
         var rows = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
-            Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.PackageVersions).Select(PackageVersion.Light));
+            Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.PackageVersions).Select(PackageVersion.Small));
+        // this load's own copy of the texts, so a parallel load that drops old entries cannot take them away mid-way
+        var local = new Dictionary<(int, string), (string Changelog, string Manifest)>();
+        foreach (var r in rows)
+            if (Texts.TryGetValue((r.Id, r.Sha256), out var known)) local[(r.Id, r.Sha256)] = known;
+        var missing = rows.Where(r => !local.ContainsKey((r.Id, r.Sha256))).Select(r => r.Id).ToList();
+        foreach (var chunk in missing.Chunk(400))
+        {
+            var texts = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.PackageVersions)
+                    .Where(v => chunk.Contains(v.Id)).Select(v => new { v.Id, v.Sha256, v.Changelog, v.ManifestJson }));
+            foreach (var t in texts) Texts[(t.Id, t.Sha256)] = local[(t.Id, t.Sha256)] = (t.Changelog, t.ManifestJson);
+        }
+        rows.RemoveAll(r => !local.ContainsKey((r.Id, r.Sha256)));   // deleted between the two reads
+        foreach (var r in rows)
+        {
+            var t = local[(r.Id, r.Sha256)];
+            r.Changelog = t.Changelog; r.ManifestJson = t.Manifest;
+        }
         lock (Gate)
         {
+            // texts of versions that are gone (only by the newest load, which saw every current version)
+            if (_cache is null || _cache.Value.Gen <= gen)
+                foreach (var k in Texts.Keys) if (!local.ContainsKey(k)) Texts.TryRemove(k, out _);
             // a write during the load started a newer generation: keep the rows only if they are still current
             if (_cache is null || _cache.Value.Gen <= gen) _cache = (gen, DateTime.UtcNow, rows);
         }

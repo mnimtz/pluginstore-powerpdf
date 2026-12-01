@@ -275,6 +275,7 @@ using (var scope = app.Services.CreateScope())
 
 // S2.0.6: version rows in memory load in a scope of their own
 AddonStore.Web.Data.LightVersions.Init(app.Services.GetRequiredService<IServiceScopeFactory>());
+AddonStore.Web.Services.CatalogUi.Init(app.Services.GetRequiredService<IServiceScopeFactory>());   // S2.8.12: background refresh
 
 // S2.0.2: time and database share of every request (Server-Timing), slow ones in the log
 var timingLog = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("AddonStore.Timing");

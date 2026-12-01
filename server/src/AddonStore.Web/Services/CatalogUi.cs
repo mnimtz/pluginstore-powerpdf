@@ -111,6 +111,11 @@ public static class CatalogUi
     // catalog shows (AppDbContext.SaveChanges) or a restore starts a new generation, and an entry
     // is at most a minute old (raw updates such as download counters bypass the generation).
     private static long _generation;
+    // S2.8.12: the version rows (LightVersions) have a generation of their own. A change to an add-on alone (highlight,
+    // visibility, catalog texts), a category, a rating or an account leaves them as they are; reading every version
+    // again over the data share took 12 to 16 s on production after a click on the highlight star.
+    private static long _versionGeneration;
+    private static readonly HashSet<string> KeepsVersions = new(StringComparer.Ordinal) { "Package", "Category", "Rating", "AppUser" };
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Gen, DateTime At, List<CatalogItem> Items)> _cache = new();
     // S2.0.7: ten minutes (was one): every write to what the catalog shows starts a new generation anyway; only
     // download counters and ratings changed by raw updates may lag that long
@@ -122,6 +127,8 @@ public static class CatalogUi
     /// <summary>S2.8.10: the same, with what caused it (shown with slow requests, so a stream of new generations stands out).</summary>
     public static void Invalidate(string reason)
     {
+        // versions first: a catalog built under the new generation must not get the version rows of the old one
+        if (!KeepsVersions.Contains(reason)) Interlocked.Increment(ref _versionGeneration);
         Interlocked.Increment(ref _generation);
         lock (InvalidationLog)
         {
@@ -164,12 +171,29 @@ public static class CatalogUi
     /// <summary>The current generation (read it before building a value for <see cref="CacheObject"/>).</summary>
     public static long Generation => Interlocked.Read(ref _generation);
 
+    /// <summary>S2.8.12: whether a new generation for <paramref name="reason"/> leaves the cached version rows as they are.</summary>
+    internal static bool KeepsVersionRows(string reason) => KeepsVersions.Contains(reason);
+
+    /// <summary>S2.8.12: the generation of the version rows: changes only with a write that may touch versions.</summary>
+    public static long VersionGeneration => Interlocked.Read(ref _versionGeneration);
+
+    private static IServiceScopeFactory? _scopes;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Refreshing = new();
+
+    /// <summary>Called once at start-up: background refreshes run in a scope of their own.</summary>
+    public static void Init(IServiceScopeFactory scopes) => _scopes = scopes;
+
     public static async Task<List<CatalogItem>> GetAsync(AppDbContext db, string culture, bool includeBeta = false, bool binOk = true)
     {
         var key = $"{culture}|{includeBeta}|{binOk}";
         var gen = Interlocked.Read(ref _generation);
-        if (_cache.TryGetValue(key, out var hit) && hit.Gen == gen && DateTime.UtcNow - hit.At < CacheAge)
+        if (_cache.TryGetValue(key, out var hit) && hit.Gen == gen)
+        {
+            // S2.8.12: nothing changed, only old (download counters, ratings by raw updates): the caller gets the
+            // current state at once and a fresh copy is built behind the scenes (a visitor waited 3 to 4 s before)
+            if (DateTime.UtcNow - hit.At >= CacheAge) RefreshLater(key, gen, culture, includeBeta, binOk);
             return new List<CatalogItem>(hit.Items);   // callers add and remove entries: a copy each
+        }
         if (Builds.Count > 200) Builds.Clear();
         var gate = Builds.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync();
@@ -186,10 +210,59 @@ public static class CatalogUi
         finally { gate.Release(); }
     }
 
+    // one background build per key; it gives up when a write started a newer generation meanwhile
+    private static void RefreshLater(string key, long gen, string culture, bool includeBeta, bool binOk)
+    {
+        if (_scopes is null || !Refreshing.TryAdd(key, 0)) return;
+        using var noFlow = ExecutionContext.SuppressFlow();   // not counted as database time of the request that noticed it
+        _ = Task.Run(async () =>
+        {
+            var gate = Builds.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync();
+            try
+            {
+                if (!_cache.TryGetValue(key, out var hit) || hit.Gen != gen || DateTime.UtcNow - hit.At < CacheAge
+                    || Interlocked.Read(ref _generation) != gen) return;
+                using var scope = _scopes.CreateScope();
+                var items = await LoadAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), culture, includeBeta, binOk);
+                if (Interlocked.Read(ref _generation) == gen) _cache[key] = (gen, DateTime.UtcNow, items);
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                // the old copy stays; the next caller after a write builds in the request as before
+                System.Diagnostics.Trace.TraceWarning("Catalog refresh failed: " + e.GetType().Name);
+            }
+            finally { gate.Release(); Refreshing.TryRemove(key, out _); }
+        });
+    }
+
+    // S2.8.12: the lookups of one generation (add-ons with owners, categories, ratings) are read once for every
+    // language and channel; the start page alone built two catalogs after each change and read them twice
+    private static readonly SemaphoreSlim ContextGate = new(1, 1);
+    private sealed record SharedContext(long Gen, DateTime At, Context Ctx);
+    private static volatile SharedContext? _context;   // one reference: never half of an old and half of a new state
+
+    private static async Task<Context> ContextAsync(AppDbContext db)
+    {
+        var gen = Interlocked.Read(ref _generation);
+        if (_context is { } c && c.Gen == gen && DateTime.UtcNow - c.At < CacheAge) return c.Ctx;
+        await ContextGate.WaitAsync();
+        try
+        {
+            gen = Interlocked.Read(ref _generation);
+            if (_context is { } c2 && c2.Gen == gen && DateTime.UtcNow - c2.At < CacheAge) return c2.Ctx;
+            var ctx = await Context.LoadAsync(db);
+            _context = new SharedContext(gen, DateTime.UtcNow, ctx);
+            return ctx;
+        }
+        finally { ContextGate.Release(); }
+    }
+
     private static async Task<List<CatalogItem>> LoadAsync(AppDbContext db, string culture, bool includeBeta, bool binOk)
     {
-        // S2.0.6: the light rows from memory (LightVersions), only the package visibility from the database
-        var publicIds = (await db.Packages.AsNoTracking().Where(p => p.Visibility != "private").Select(p => p.Id).ToListAsync()).ToHashSet();
+        // S2.0.6: the light rows from memory (LightVersions); S2.8.12: the visibility from the shared lookups
+        var ctx = await ContextAsync(db);
+        var publicIds = ctx.Packages.Values.Where(p => p.Visibility != "private").Select(p => p.Id).ToHashSet();
         // S2.8.0: add-ons out of service (paused or disabled) are not offered, neither for installation nor as update
         publicIds.ExceptWith(await GitScan.SuspensionService.IdsAsync(db));
         var every = await AddonStore.Web.Data.LightVersions.AllAsync(db);
@@ -201,7 +274,6 @@ public static class CatalogUi
             .Where(v => binOk || !HasBin(v)).ToList();   // an older client gets the newest version it can install
         var cmp = new SemVerComparer();
         var items = new List<CatalogItem>();
-        var ctx = await Context.LoadAsync(db);
         foreach (var group in all.GroupBy(v => v.PackageId).OrderBy(g => g.Key))
         {
             var live = group.Where(v => v.Status == VersionStatus.Live).OrderByDescending(v => v.Version, cmp).FirstOrDefault();
