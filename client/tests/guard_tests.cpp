@@ -147,7 +147,7 @@ int wmain()
     Check(Exists(newPlugins + L"\\ScanCleanup.zxt.suspended") && !Exists(newPlugins + L"\\ScanCleanup.zxt"), "restore: out of service stays out of service");
     Check(!Exists(newPlugins + L"\\FutureTool.zxt") && !Exists(newPlugins + L"\\FutureTool"), "restore: add-on for a newer host not copied");
     bool reportNewer = false;
-    for (const std::wstring& l : r.report) reportNewer = reportNewer || l == L"newer-host\tFutureTool\t1.0.0";
+    for (const std::wstring& l : r.report) reportNewer = reportNewer || l == L"newer-host\tFutureTool\t1.0.0\tcom.test.futuretool\tTest";
     Check(reportNewer, "report names the add-on that needs a newer Power PDF");
 
     // a second restore overwrites nothing
@@ -171,7 +171,7 @@ int wmain()
     Check(HasLog(L"repaired FutureTool") && Exists(other + L"\\FutureTool\\bin\\helper.dll") && Get(other + L"\\FutureTool.zxt") == "zxt of FutureTool 1.0.0",
           "partly deleted add-on completed from the backup");
     bool reportRepaired = false;
-    for (const std::wstring& l : r.report) reportRepaired = reportRepaired || l == L"repaired\tFutureTool\t1.0.0";
+    for (const std::wstring& l : r.report) reportRepaired = reportRepaired || l == L"repaired\tFutureTool\t1.0.0\tcom.test.futuretool\tTest";
     Check(reportRepaired, "report names the repaired add-on");
 
     // partly deleted, and what is left is another version: left alone
@@ -211,6 +211,50 @@ int wmain()
     LoadState(backup, kept);
     Check(InState(kept, L"SmartCompare") && !InState(kept, L"SmartCompare")->pending && InState(kept, L"SmartCompare")->version == L"2.4.0",
           "installed again: pending ends, the new version is backed up");
+
+    // --- report lines carry id and English name (C2.6.0) -------------------------
+    {
+        std::wstring ip = base + L"\\inv\\Power PDF 2025\\bin\\Plug-Ins", ib = base + L"\\inv\\Backup";
+        std::wstring ip2 = base + L"\\inv\\Power PDF 2026\\bin\\Plug-Ins";
+        AddAddon(ip, L"Alpha", "1.0.0", nullptr, false);
+        Put(ip + L"\\Alpha\\manifest.json", "{\"id\": \"com.test.alpha\", \"version\": \"1.0.0\", \"name\": {\"de\": \"Alpha DE\", \"en\": \"Alpha Tool\"}, \"description\": {\"en\": \"not the name\"}}");
+        AddAddon(ip, L"Beta", "2.0.0", nullptr, false);
+        Put(ip + L"\\Beta\\manifest.json", "{\"id\": \"com.test.beta\", \"version\": \"2.0.0\", \"name\": \"plain\", \"description\": {\"en\": \"not the name\"}}");
+        Check(Snapshot(ip, ib, base + L"\\inv\\Power PDF 2025", L"2025.3.8.0.1", L), "inventory test: first snapshot with copies");
+        State is;
+        LoadState(ib, is);
+        Check(InState(is, L"Alpha")->title == L"Alpha Tool" && InState(is, L"Beta")->title.empty(), "title: English name of a name object, never another field");
+        MakeDirs(ip2);
+        RestoreResult ir = Restore(ib, is, ip2, L"2026.4.0.0.1", L);
+        bool full = false;
+        for (const std::wstring& l : ir.report) full = full || l == L"restored\tAlpha\t1.0.0\tcom.test.alpha\tAlpha Tool";
+        Check(full, "report line: kind, folder, version, id, title");
+
+        // --- inventory only (policy UpgradeGuardPackages = 0) ---------------------
+        gLog.clear();
+        Check(Snapshot(ip, ib, base + L"\\inv\\Power PDF 2025", L"2025.3.8.0.1", L, {}, false), "inventory snapshot");
+        LoadState(ib, is);
+        Check(is.addons.size() == 2 && InState(is, L"Alpha")->files.empty() && !Exists(ib + L"\\addons\\Alpha") && !Exists(ib + L"\\addons\\Beta"),
+              "inventory only: add-ons listed, no file lines, every copy removed");
+        State back;
+        Check(ParseState(FormatState(is), back) && back.addons.size() == 2 && back.addons[0].files.empty(), "inventory state round trip");
+        std::wstring ip3 = base + L"\\inv\\Power PDF 2027\\bin\\Plug-Ins";
+        MakeDirs(ip3);
+        AddAddon(ip3, L"Beta", "2.1.0", nullptr, false);                    // installed again meanwhile
+        ir = Restore(ib, is, ip3, L"2027.1.0.0.1", L);
+        bool reinstall = false;
+        for (const std::wstring& l : ir.report) reinstall = reinstall || l == L"reinstall\tAlpha\t1.0.0\tcom.test.alpha\tAlpha Tool";
+        Check(reinstall && ir.skipped == 1 && Listed(ir.notRestored, L"Alpha") && !Listed(ir.notRestored, L"Beta") && !Exists(ip3 + L"\\Alpha.zxt"),
+              "inventory restore: nothing copied, the missing one reported for reinstall, the installed one left alone");
+        Snapshot(ip3, ib, base + L"\\inv\\Power PDF 2027", L"2027.1.0.0.1", L, ir.notRestored, false);
+        LoadState(ib, is);
+        Check(InState(is, L"Alpha") && InState(is, L"Alpha")->pending && InState(is, L"Beta")->version == L"2.1.0",
+              "inventory: the one to reinstall stays listed as pending");
+        Snapshot(ip3, ib, base + L"\\inv\\Power PDF 2027", L"2027.1.0.0.1", L);           // policy back to copies
+        LoadState(ib, is);
+        Check(Exists(ib + L"\\addons\\Beta\\Beta.zxt") && InState(is, L"Beta")->files.size() == 4 && InState(is, L"Alpha")->pending &&
+              InState(is, L"Alpha")->files.empty(), "copies again: installed ones copied, the pending inventory entry kept");
+    }
 
     // --- state.tsv parsing ----------------------------------------------------
     State bad;

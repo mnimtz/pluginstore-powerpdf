@@ -25,6 +25,9 @@ cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%
 rem C2.5.0: the update guard (backup, restore after a Power PDF upgrade, links, changed copies, client deployment)
 cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%out\\" /Fe"%HERE%out\guard_tests.exe" "%HERE%guard_tests.cpp" || exit /b 1
 "%HERE%out\guard_tests.exe" || exit /b 1
+rem C2.6.0: the client's reading of the guard's restore report (notice, reinstall list)
+cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%out\\" /Fe"%HERE%out\restorenotice_tests.exe" "%HERE%restorenotice_tests.cpp" || exit /b 1
+"%HERE%out\restorenotice_tests.exe" || exit /b 1
 rem the log file with a long TEMP: the plug-in's own logging.cpp, copied next to the test output so
 rem that its "stdafx.h" resolves to stubs\stdafx.h (no MFC, no Power PDF SDK)
 copy /Y "%HERE%..\common\logging.cpp" "%HERE%out\logging_under_test.cpp" >nul || exit /b 1

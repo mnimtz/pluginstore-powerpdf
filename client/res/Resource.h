@@ -216,6 +216,15 @@
 #define IDS_PSW_CODE_OFFER_LINK 412
 #define IDS_PSW_CODE_OFFER_DL   413
 #define IDS_PSW_CODE_OFFER_HAVE 414
+#define IDS_PS_RST_DONE           420
+#define IDS_PS_RST_RESTART        421
+#define IDS_PS_RST_REINSTALL      422
+#define IDS_PS_RST_FAILED         423
+#define IDS_PS_RST_ASK_INSTALL    424
+#define IDS_PS_RST_ASK_STORE      425
+#define IDS_PS_RST_NO_INSTALL     426
+#define IDS_PS_RST_RESULT         427
+#define IDS_PS_RST_NOT_INSTALLED  428
 #define IDR_HELP_HTML           262   // C2.1.0: the central help page
 #define IDB_HELP                254
 #define IDB_HELP16              255

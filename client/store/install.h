@@ -34,6 +34,14 @@ std::vector<PSOldInstall> PSFindOldInstalls();
 // before it extracts anything (2 when it changed in between).
 int PSInstallPackage(const PSCatalogEntry& e, HWND owner);
 
+// C2.6.0: installs several add-ons with ONE UAC prompt (the update guard's reinstall after a
+// Power PDF upgrade). Each package gets the same checks, download and elevated steps as
+// PSInstallPackage; results[i] is its return code (3 for all when UAC was declined). At most
+// kPSMaxBatchInstall packages per call, the rest get 4. Returns 0 when all were installed,
+// 3 when UAC was declined, else 4.
+constexpr size_t kPSMaxBatchInstall = 30;
+int PSInstallPackages(const std::vector<PSCatalogEntry>& list, HWND owner, std::vector<int>* results = nullptr);
+
 // Add-ons the store installed into THIS Power PDF (Plug-Ins\<zxt>\manifest.json with an id),
 // the store client itself excluded. Name in the given manifest language code, else English.
 struct PSInstalledAddon { std::wstring id, version, zxtName, name; };

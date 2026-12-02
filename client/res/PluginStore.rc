@@ -304,6 +304,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "The website suggests the customer code %s. Add it to see the add-ons that go with it."
     IDS_PSW_CODE_OFFER_DL  "The Add-on Store was installed with the customer code %s. Add it to see the add-ons that go with it."
     IDS_PSW_CODE_OFFER_HAVE  "The customer code %s is already active."
+    IDS_PS_RST_DONE  "After the Power PDF update, the Add-on Store put these add-ons back:\n%s"
+    IDS_PS_RST_RESTART  "Restart Power PDF so that they are loaded."
+    IDS_PS_RST_REINSTALL  "These add-ons have to be installed again from the store:\n%s"
+    IDS_PS_RST_FAILED  "These add-ons could not be put back:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Install them now? Windows asks once for confirmation."
+    IDS_PS_RST_ASK_STORE  "Open the Add-on Store to install them again?"
+    IDS_PS_RST_NO_INSTALL  "Installing add-ons is switched off by your administrator. Please contact your IT department."
+    IDS_PS_RST_RESULT  "%s of %s add-ons were installed. Restart Power PDF now so that they are loaded?"
+    IDS_PS_RST_NOT_INSTALLED  "These add-ons could not be installed:\n%s\n\nYou can install them later in the Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -507,6 +516,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Die Webseite schlägt den Kundencode %s vor. Fügen Sie ihn hinzu, um die zugehörigen Add-ons zu sehen."
     IDS_PSW_CODE_OFFER_DL  "Der Add-on Store wurde mit dem Kundencode %s installiert. Fügen Sie ihn hinzu, um die zugehörigen Add-ons zu sehen."
     IDS_PSW_CODE_OFFER_HAVE  "Der Kundencode %s ist bereits aktiv."
+    IDS_PS_RST_DONE  "Nach dem Power PDF-Update hat der Add-on Store diese Add-ons wiederhergestellt:\n%s"
+    IDS_PS_RST_RESTART  "Starten Sie Power PDF neu, damit sie geladen werden."
+    IDS_PS_RST_REINSTALL  "Diese Add-ons müssen neu aus dem Store installiert werden:\n%s"
+    IDS_PS_RST_FAILED  "Diese Add-ons konnten nicht wiederhergestellt werden:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Jetzt installieren? Windows fragt einmal nach einer Bestätigung."
+    IDS_PS_RST_ASK_STORE  "Add-on Store öffnen, um sie neu zu installieren?"
+    IDS_PS_RST_NO_INSTALL  "Ihr Administrator hat das Installieren von Add-ons abgeschaltet. Bitte wenden Sie sich an Ihre IT."
+    IDS_PS_RST_RESULT  "%s von %s Add-ons wurden installiert. Power PDF jetzt neu starten, damit sie geladen werden?"
+    IDS_PS_RST_NOT_INSTALLED  "Diese Add-ons konnten nicht installiert werden:\n%s\n\nSie können sie später im Add-on Store installieren."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -710,6 +728,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Le site web propose le code client %s. Ajoutez-le pour voir les modules complémentaires associés."
     IDS_PSW_CODE_OFFER_DL  "L'Add-on Store a été installé avec le code client %s. Ajoutez-le pour voir les modules complémentaires associés."
     IDS_PSW_CODE_OFFER_HAVE  "Le code client %s est déjà actif."
+    IDS_PS_RST_DONE  "Après la mise à jour de Power PDF, l'Add-on Store a rétabli ces modules :\n%s"
+    IDS_PS_RST_RESTART  "Redémarrez Power PDF pour qu'ils soient chargés."
+    IDS_PS_RST_REINSTALL  "Ces modules doivent être réinstallés depuis le store :\n%s"
+    IDS_PS_RST_FAILED  "Ces modules n'ont pas pu être rétablis :\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Les installer maintenant ? Windows demande une seule confirmation."
+    IDS_PS_RST_ASK_STORE  "Ouvrir l'Add-on Store pour les réinstaller ?"
+    IDS_PS_RST_NO_INSTALL  "Votre administrateur a désactivé l'installation des modules. Contactez votre service informatique."
+    IDS_PS_RST_RESULT  "%s modules sur %s ont été installés. Redémarrer Power PDF maintenant pour les charger ?"
+    IDS_PS_RST_NOT_INSTALLED  "Ces modules n'ont pas pu être installés :\n%s\n\nVous pourrez les installer plus tard dans l'Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -913,6 +940,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Il sito web propone il codice cliente %s. Aggiungilo per vedere i componenti aggiuntivi associati."
     IDS_PSW_CODE_OFFER_DL  "L'Add-on Store è stato installato con il codice cliente %s. Aggiungilo per vedere i componenti aggiuntivi associati."
     IDS_PSW_CODE_OFFER_HAVE  "Il codice cliente %s è già attivo."
+    IDS_PS_RST_DONE  "Dopo l'aggiornamento di Power PDF, l'Add-on Store ha ripristinato questi componenti aggiuntivi:\n%s"
+    IDS_PS_RST_RESTART  "Riavvia Power PDF per caricarli."
+    IDS_PS_RST_REINSTALL  "Questi componenti aggiuntivi devono essere reinstallati dallo store:\n%s"
+    IDS_PS_RST_FAILED  "Impossibile ripristinare questi componenti aggiuntivi:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Installarli ora? Windows chiede una sola conferma."
+    IDS_PS_RST_ASK_STORE  "Aprire l'Add-on Store per reinstallarli?"
+    IDS_PS_RST_NO_INSTALL  "L'amministratore ha disattivato l'installazione dei componenti aggiuntivi. Contatta il reparto IT."
+    IDS_PS_RST_RESULT  "Sono stati installati %s componenti aggiuntivi su %s. Riavviare ora Power PDF per caricarli?"
+    IDS_PS_RST_NOT_INSTALLED  "Impossibile installare questi componenti aggiuntivi:\n%s\n\nPotrai installarli più tardi nell'Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1116,6 +1152,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "El sitio web propone el código de cliente %s. Agréguelo para ver los complementos asociados."
     IDS_PSW_CODE_OFFER_DL  "El Add-on Store se instaló con el código de cliente %s. Agréguelo para ver los complementos asociados."
     IDS_PSW_CODE_OFFER_HAVE  "El código de cliente %s ya está activo."
+    IDS_PS_RST_DONE  "Tras la actualización de Power PDF, Add-on Store ha restaurado estos complementos:\n%s"
+    IDS_PS_RST_RESTART  "Reinicie Power PDF para que se carguen."
+    IDS_PS_RST_REINSTALL  "Estos complementos deben volver a instalarse desde la tienda:\n%s"
+    IDS_PS_RST_FAILED  "No se pudieron restaurar estos complementos:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "¿Instalarlos ahora? Windows pide una sola confirmación."
+    IDS_PS_RST_ASK_STORE  "¿Abrir Add-on Store para volver a instalarlos?"
+    IDS_PS_RST_NO_INSTALL  "Su administrador ha desactivado la instalación de complementos. Póngase en contacto con su departamento de TI."
+    IDS_PS_RST_RESULT  "Se instalaron %s de %s complementos. ¿Reiniciar Power PDF ahora para cargarlos?"
+    IDS_PS_RST_NOT_INSTALLED  "No se pudieron instalar estos complementos:\n%s\n\nPuede instalarlos más tarde en Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1319,6 +1364,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "De website stelt de klantcode %s voor. Voeg deze toe om de bijbehorende add-ons te zien."
     IDS_PSW_CODE_OFFER_DL  "De Add-on Store is geïnstalleerd met de klantcode %s. Voeg deze toe om de bijbehorende add-ons te zien."
     IDS_PSW_CODE_OFFER_HAVE  "De klantcode %s is al actief."
+    IDS_PS_RST_DONE  "Na de update van Power PDF heeft de Add-on Store deze invoegtoepassingen teruggezet:\n%s"
+    IDS_PS_RST_RESTART  "Start Power PDF opnieuw zodat ze worden geladen."
+    IDS_PS_RST_REINSTALL  "Deze invoegtoepassingen moeten opnieuw uit de store worden geïnstalleerd:\n%s"
+    IDS_PS_RST_FAILED  "Deze invoegtoepassingen konden niet worden teruggezet:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Nu installeren? Windows vraagt één keer om bevestiging."
+    IDS_PS_RST_ASK_STORE  "De Add-on Store openen om ze opnieuw te installeren?"
+    IDS_PS_RST_NO_INSTALL  "Uw beheerder heeft het installeren van invoegtoepassingen uitgeschakeld. Neem contact op met uw IT-afdeling."
+    IDS_PS_RST_RESULT  "%s van %s invoegtoepassingen zijn geïnstalleerd. Power PDF nu opnieuw starten zodat ze worden geladen?"
+    IDS_PS_RST_NOT_INSTALLED  "Deze invoegtoepassingen konden niet worden geïnstalleerd:\n%s\n\nU kunt ze later in de Add-on Store installeren."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1522,6 +1576,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "O site sugere o código de cliente %s. Adicione-o para ver os complementos correspondentes."
     IDS_PSW_CODE_OFFER_DL  "O Add-on Store foi instalado com o código de cliente %s. Adicione-o para ver os complementos correspondentes."
     IDS_PSW_CODE_OFFER_HAVE  "O código de cliente %s já está ativo."
+    IDS_PS_RST_DONE  "Após a atualização do Power PDF, o Add-on Store restaurou estes suplementos:\n%s"
+    IDS_PS_RST_RESTART  "Reinicie o Power PDF para que sejam carregados."
+    IDS_PS_RST_REINSTALL  "Estes suplementos precisam ser instalados novamente pela loja:\n%s"
+    IDS_PS_RST_FAILED  "Não foi possível restaurar estes suplementos:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Instalar agora? O Windows pede uma única confirmação."
+    IDS_PS_RST_ASK_STORE  "Abrir o Add-on Store para instalá-los novamente?"
+    IDS_PS_RST_NO_INSTALL  "O administrador desativou a instalação de suplementos. Entre em contato com o departamento de TI."
+    IDS_PS_RST_RESULT  "%s de %s suplementos foram instalados. Reiniciar o Power PDF agora para carregá-los?"
+    IDS_PS_RST_NOT_INSTALLED  "Não foi possível instalar estes suplementos:\n%s\n\nVocê pode instalá-los mais tarde no Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1725,6 +1788,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Websiden foreslår kundekoden %s. Tilføj den for at se de tilhørende tilføjelsesprogrammer."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store blev installeret med kundekoden %s. Tilføj den for at se de tilhørende tilføjelsesprogrammer."
     IDS_PSW_CODE_OFFER_HAVE  "Kundekoden %s er allerede aktiv."
+    IDS_PS_RST_DONE  "Efter opdateringen af Power PDF har Add-on Store gendannet disse tilføjelsesprogrammer:\n%s"
+    IDS_PS_RST_RESTART  "Genstart Power PDF, så de bliver indlæst."
+    IDS_PS_RST_REINSTALL  "Disse tilføjelsesprogrammer skal installeres igen fra butikken:\n%s"
+    IDS_PS_RST_FAILED  "Disse tilføjelsesprogrammer kunne ikke gendannes:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Vil du installere dem nu? Windows beder én gang om bekræftelse."
+    IDS_PS_RST_ASK_STORE  "Vil du åbne Add-on Store for at installere dem igen?"
+    IDS_PS_RST_NO_INSTALL  "Din administrator har slået installation af tilføjelsesprogrammer fra. Kontakt din it-afdeling."
+    IDS_PS_RST_RESULT  "%s af %s tilføjelsesprogrammer blev installeret. Genstart Power PDF nu, så de bliver indlæst?"
+    IDS_PS_RST_NOT_INSTALLED  "Disse tilføjelsesprogrammer kunne ikke installeres:\n%s\n\nDu kan installere dem senere i Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1928,6 +2000,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Verkkosivusto ehdottaa asiakaskoodia %s. Lisää se, niin näet siihen kuuluvat lisäosat."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store asennettiin asiakaskoodilla %s. Lisää se, niin näet siihen kuuluvat lisäosat."
     IDS_PSW_CODE_OFFER_HAVE  "Asiakaskoodi %s on jo käytössä."
+    IDS_PS_RST_DONE  "Power PDF -päivityksen jälkeen Add-on Store palautti nämä lisäosat:\n%s"
+    IDS_PS_RST_RESTART  "Käynnistä Power PDF uudelleen, jotta ne latautuvat."
+    IDS_PS_RST_REINSTALL  "Nämä lisäosat on asennettava uudelleen kaupasta:\n%s"
+    IDS_PS_RST_FAILED  "Näitä lisäosia ei voitu palauttaa:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Asennetaanko ne nyt? Windows pyytää vahvistusta kerran."
+    IDS_PS_RST_ASK_STORE  "Avataanko Add-on Store niiden asentamiseksi uudelleen?"
+    IDS_PS_RST_NO_INSTALL  "Järjestelmänvalvoja on poistanut lisäosien asennuksen käytöstä. Ota yhteyttä IT-tukeen."
+    IDS_PS_RST_RESULT  "%s/%s lisäosaa asennettiin. Käynnistetäänkö Power PDF nyt uudelleen, jotta ne latautuvat?"
+    IDS_PS_RST_NOT_INSTALLED  "Näitä lisäosia ei voitu asentaa:\n%s\n\nVoit asentaa ne myöhemmin Add-on Storessa."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2131,6 +2212,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Nettsiden foreslår kundekoden %s. Legg den til for å se tilleggene som hører til."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store ble installert med kundekoden %s. Legg den til for å se tilleggene som hører til."
     IDS_PSW_CODE_OFFER_HAVE  "Kundekoden %s er allerede aktiv."
+    IDS_PS_RST_DONE  "Etter oppdateringen av Power PDF har Add-on Store gjenopprettet disse tilleggene:\n%s"
+    IDS_PS_RST_RESTART  "Start Power PDF på nytt slik at de lastes inn."
+    IDS_PS_RST_REINSTALL  "Disse tilleggene må installeres på nytt fra butikken:\n%s"
+    IDS_PS_RST_FAILED  "Disse tilleggene kunne ikke gjenopprettes:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Vil du installere dem nå? Windows ber om bekreftelse én gang."
+    IDS_PS_RST_ASK_STORE  "Vil du åpne Add-on Store for å installere dem på nytt?"
+    IDS_PS_RST_NO_INSTALL  "Administratoren har slått av installering av tillegg. Kontakt IT-avdelingen."
+    IDS_PS_RST_RESULT  "%s av %s tillegg ble installert. Starte Power PDF på nytt nå slik at de lastes inn?"
+    IDS_PS_RST_NOT_INSTALLED  "Disse tilleggene kunne ikke installeres:\n%s\n\nDu kan installere dem senere i Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2334,6 +2424,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Webbplatsen föreslår kundkoden %s. Lägg till den för att se tilläggen som hör till."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store installerades med kundkoden %s. Lägg till den för att se tilläggen som hör till."
     IDS_PSW_CODE_OFFER_HAVE  "Kundkoden %s är redan aktiv."
+    IDS_PS_RST_DONE  "Efter uppdateringen av Power PDF har Add-on Store återställt dessa tillägg:\n%s"
+    IDS_PS_RST_RESTART  "Starta om Power PDF så att de läses in."
+    IDS_PS_RST_REINSTALL  "Dessa tillägg måste installeras på nytt från butiken:\n%s"
+    IDS_PS_RST_FAILED  "Dessa tillägg kunde inte återställas:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Vill du installera dem nu? Windows ber om bekräftelse en gång."
+    IDS_PS_RST_ASK_STORE  "Vill du öppna Add-on Store för att installera dem på nytt?"
+    IDS_PS_RST_NO_INSTALL  "Administratören har stängt av installation av tillägg. Kontakta IT-avdelningen."
+    IDS_PS_RST_RESULT  "%s av %s tillägg installerades. Starta om Power PDF nu så att de läses in?"
+    IDS_PS_RST_NOT_INSTALLED  "Dessa tillägg kunde inte installeras:\n%s\n\nDu kan installera dem senare i Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2537,6 +2636,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Witryna proponuje kod klienta %s. Dodaj go, aby zobaczyć powiązane dodatki."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store zainstalowano z kodem klienta %s. Dodaj go, aby zobaczyć powiązane dodatki."
     IDS_PSW_CODE_OFFER_HAVE  "Kod klienta %s jest już aktywny."
+    IDS_PS_RST_DONE  "Po aktualizacji Power PDF sklep Add-on Store przywrócił te dodatki:\n%s"
+    IDS_PS_RST_RESTART  "Uruchom ponownie Power PDF, aby zostały załadowane."
+    IDS_PS_RST_REINSTALL  "Te dodatki trzeba ponownie zainstalować ze sklepu:\n%s"
+    IDS_PS_RST_FAILED  "Nie można przywrócić tych dodatków:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Zainstalować je teraz? System Windows poprosi o potwierdzenie tylko raz."
+    IDS_PS_RST_ASK_STORE  "Otworzyć Add-on Store, aby zainstalować je ponownie?"
+    IDS_PS_RST_NO_INSTALL  "Administrator wyłączył instalowanie dodatków. Skontaktuj się z działem IT."
+    IDS_PS_RST_RESULT  "Zainstalowano %s z %s dodatków. Uruchomić ponownie Power PDF teraz, aby zostały załadowane?"
+    IDS_PS_RST_NOT_INSTALLED  "Nie można zainstalować tych dodatków:\n%s\n\nMożesz zainstalować je później w Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2740,6 +2848,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Web navrhuje kód zákazníka %s. Přidejte ho a uvidíte doplňky, které k němu patří."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store byl nainstalován s kódem zákazníka %s. Přidejte ho a uvidíte doplňky, které k němu patří."
     IDS_PSW_CODE_OFFER_HAVE  "Kód zákazníka %s je již aktivní."
+    IDS_PS_RST_DONE  "Po aktualizaci Power PDF obnovil Add-on Store tyto doplňky:\n%s"
+    IDS_PS_RST_RESTART  "Restartujte Power PDF, aby se načetly."
+    IDS_PS_RST_REINSTALL  "Tyto doplňky je nutné znovu nainstalovat z obchodu:\n%s"
+    IDS_PS_RST_FAILED  "Tyto doplňky nebylo možné obnovit:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Nainstalovat je nyní? Windows požádá o potvrzení jen jednou."
+    IDS_PS_RST_ASK_STORE  "Otevřít Add-on Store a nainstalovat je znovu?"
+    IDS_PS_RST_NO_INSTALL  "Správce vypnul instalaci doplňků. Obraťte se na oddělení IT."
+    IDS_PS_RST_RESULT  "Nainstalováno %s z %s doplňků. Restartovat nyní Power PDF, aby se načetly?"
+    IDS_PS_RST_NOT_INSTALLED  "Tyto doplňky nebylo možné nainstalovat:\n%s\n\nMůžete je nainstalovat později v Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2943,6 +3060,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "A webhely a(z) %s ügyfélkódot javasolja. Adja hozzá, és megjelennek a hozzá tartozó bővítmények."
     IDS_PSW_CODE_OFFER_DL  "Az Add-on Store a(z) %s ügyfélkóddal lett telepítve. Adja hozzá, és megjelennek a hozzá tartozó bővítmények."
     IDS_PSW_CODE_OFFER_HAVE  "A(z) %s ügyfélkód már aktív."
+    IDS_PS_RST_DONE  "A Power PDF frissítése után az Add-on Store visszaállította ezeket a bővítményeket:\n%s"
+    IDS_PS_RST_RESTART  "Indítsa újra a Power PDF-et, hogy betöltődjenek."
+    IDS_PS_RST_REINSTALL  "Ezeket a bővítményeket újra telepíteni kell az áruházból:\n%s"
+    IDS_PS_RST_FAILED  "Ezeket a bővítményeket nem sikerült visszaállítani:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Telepíti most őket? A Windows egyszer kér megerősítést."
+    IDS_PS_RST_ASK_STORE  "Megnyitja az Add-on Store-t az újratelepítéshez?"
+    IDS_PS_RST_NO_INSTALL  "A rendszergazda kikapcsolta a bővítmények telepítését. Forduljon az informatikai részleghez."
+    IDS_PS_RST_RESULT  "%s / %s bővítmény települt. Újraindítja most a Power PDF-et, hogy betöltődjenek?"
+    IDS_PS_RST_NOT_INSTALLED  "Ezeket a bővítményeket nem sikerült telepíteni:\n%s\n\nKésőbb telepítheti őket az Add-on Store-ban."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3146,6 +3272,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Сайт предлагает код клиента %s. Добавьте его, чтобы увидеть относящиеся к нему надстройки."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store установлен с кодом клиента %s. Добавьте его, чтобы увидеть относящиеся к нему надстройки."
     IDS_PSW_CODE_OFFER_HAVE  "Код клиента %s уже активен."
+    IDS_PS_RST_DONE  "После обновления Power PDF магазин Add-on Store восстановил эти надстройки:\n%s"
+    IDS_PS_RST_RESTART  "Перезапустите Power PDF, чтобы они загрузились."
+    IDS_PS_RST_REINSTALL  "Эти надстройки нужно заново установить из магазина:\n%s"
+    IDS_PS_RST_FAILED  "Не удалось восстановить эти надстройки:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Установить их сейчас? Windows запросит подтверждение один раз."
+    IDS_PS_RST_ASK_STORE  "Открыть Add-on Store, чтобы установить их заново?"
+    IDS_PS_RST_NO_INSTALL  "Администратор отключил установку надстроек. Обратитесь в ИТ-отдел."
+    IDS_PS_RST_RESULT  "Установлено надстроек: %s из %s. Перезапустить Power PDF сейчас, чтобы они загрузились?"
+    IDS_PS_RST_NOT_INSTALLED  "Не удалось установить эти надстройки:\n%s\n\nИх можно установить позже в Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3349,6 +3484,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Web sitesi %s müşteri kodunu öneriyor. İlgili eklentileri görmek için ekleyin."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store, %s müşteri koduyla yüklendi. İlgili eklentileri görmek için ekleyin."
     IDS_PSW_CODE_OFFER_HAVE  "%s müşteri kodu zaten etkin."
+    IDS_PS_RST_DONE  "Power PDF güncellemesinden sonra Add-on Store bu eklentileri geri yükledi:\n%s"
+    IDS_PS_RST_RESTART  "Yüklenmeleri için Power PDF'i yeniden başlatın."
+    IDS_PS_RST_REINSTALL  "Bu eklentilerin mağazadan yeniden yüklenmesi gerekiyor:\n%s"
+    IDS_PS_RST_FAILED  "Bu eklentiler geri yüklenemedi:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "Şimdi yüklensin mi? Windows yalnızca bir kez onay ister."
+    IDS_PS_RST_ASK_STORE  "Yeniden yüklemek için Add-on Store açılsın mı?"
+    IDS_PS_RST_NO_INSTALL  "Yöneticiniz eklenti yüklemeyi kapattı. Lütfen BT departmanınıza başvurun."
+    IDS_PS_RST_RESULT  "%s / %s eklenti yüklendi. Yüklenmeleri için Power PDF şimdi yeniden başlatılsın mı?"
+    IDS_PS_RST_NOT_INSTALLED  "Bu eklentiler yüklenemedi:\n%s\n\nBunları daha sonra Add-on Store'dan yükleyebilirsiniz."
 END
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
@@ -3550,6 +3694,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "网站建议使用客户代码 %s。添加后即可看到相应的加载项。"
     IDS_PSW_CODE_OFFER_DL  "Add-on Store 安装时带有客户代码 %s。添加后即可看到相应的加载项。"
     IDS_PSW_CODE_OFFER_HAVE  "客户代码 %s 已启用。"
+    IDS_PS_RST_DONE  "Power PDF 更新后，Add-on Store 已恢复以下加载项：\n%s"
+    IDS_PS_RST_RESTART  "请重新启动 Power PDF 以加载它们。"
+    IDS_PS_RST_REINSTALL  "以下加载项需要从商店重新安装：\n%s"
+    IDS_PS_RST_FAILED  "无法恢复以下加载项：\n%s"
+    IDS_PS_RST_ASK_INSTALL  "现在安装？Windows 只需确认一次。"
+    IDS_PS_RST_ASK_STORE  "打开 Add-on Store 重新安装它们？"
+    IDS_PS_RST_NO_INSTALL  "管理员已关闭加载项安装。请联系您的 IT 部门。"
+    IDS_PS_RST_RESULT  "已安装 %s 个加载项（共 %s 个）。立即重新启动 Power PDF 以加载它们？"
+    IDS_PS_RST_NOT_INSTALLED  "无法安装以下加载项：\n%s\n\n您可以稍后在 Add-on Store 中安装它们。"
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3754,6 +3907,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "網站建議使用客戶代碼 %s。新增後即可看到相應的增益集。"
     IDS_PSW_CODE_OFFER_DL  "Add-on Store 安裝時附有客戶代碼 %s。新增後即可看到相應的增益集。"
     IDS_PSW_CODE_OFFER_HAVE  "客戶代碼 %s 已啟用。"
+    IDS_PS_RST_DONE  "Power PDF 更新後，Add-on Store 已還原下列增益集：\n%s"
+    IDS_PS_RST_RESTART  "請重新啟動 Power PDF 以載入它們。"
+    IDS_PS_RST_REINSTALL  "下列增益集需要從商店重新安裝：\n%s"
+    IDS_PS_RST_FAILED  "無法還原下列增益集：\n%s"
+    IDS_PS_RST_ASK_INSTALL  "要立即安裝嗎？Windows 只會要求確認一次。"
+    IDS_PS_RST_ASK_STORE  "要開啟 Add-on Store 重新安裝它們嗎？"
+    IDS_PS_RST_NO_INSTALL  "系統管理員已關閉增益集安裝。請聯絡您的 IT 部門。"
+    IDS_PS_RST_RESULT  "已安裝 %s 個增益集 (共 %s 個)。要立即重新啟動 Power PDF 以載入它們嗎？"
+    IDS_PS_RST_NOT_INSTALLED  "無法安裝下列增益集：\n%s\n\n您可以稍後在 Add-on Store 中安裝它們。"
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3958,6 +4120,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "Web サイトが顧客コード %s を提案しています。追加すると、対応するアドオンが表示されます。"
     IDS_PSW_CODE_OFFER_DL  "Add-on Store は顧客コード %s 付きでインストールされました。追加すると、対応するアドオンが表示されます。"
     IDS_PSW_CODE_OFFER_HAVE  "顧客コード %s は既に有効です。"
+    IDS_PS_RST_DONE  "Power PDF の更新後、Add-on Store が次のアドインを復元しました:\n%s"
+    IDS_PS_RST_RESTART  "読み込むには Power PDF を再起動してください。"
+    IDS_PS_RST_REINSTALL  "次のアドインはストアから再インストールする必要があります:\n%s"
+    IDS_PS_RST_FAILED  "次のアドインを復元できませんでした:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "今すぐインストールしますか? Windows の確認は 1 回だけです。"
+    IDS_PS_RST_ASK_STORE  "再インストールするために Add-on Store を開きますか?"
+    IDS_PS_RST_NO_INSTALL  "管理者がアドインのインストールを無効にしています。IT 部門にお問い合わせください。"
+    IDS_PS_RST_RESULT  "%s 個のアドインをインストールしました (全 %s 個)。読み込むために今すぐ Power PDF を再起動しますか?"
+    IDS_PS_RST_NOT_INSTALLED  "次のアドインをインストールできませんでした:\n%s\n\n後で Add-on Store からインストールできます。"
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4162,6 +4333,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "웹사이트에서 고객 코드 %s을(를) 제안합니다. 추가하면 해당 추가 기능이 표시됩니다."
     IDS_PSW_CODE_OFFER_DL  "Add-on Store가 고객 코드 %s와(과) 함께 설치되었습니다. 추가하면 해당 추가 기능이 표시됩니다."
     IDS_PSW_CODE_OFFER_HAVE  "고객 코드 %s은(는) 이미 활성화되어 있습니다."
+    IDS_PS_RST_DONE  "Power PDF 업데이트 후 Add-on Store에서 다음 추가 기능을 복원했습니다.\n%s"
+    IDS_PS_RST_RESTART  "추가 기능을 로드하려면 Power PDF를 다시 시작하십시오."
+    IDS_PS_RST_REINSTALL  "다음 추가 기능은 스토어에서 다시 설치해야 합니다.\n%s"
+    IDS_PS_RST_FAILED  "다음 추가 기능을 복원할 수 없습니다.\n%s"
+    IDS_PS_RST_ASK_INSTALL  "지금 설치하시겠습니까? Windows에서 한 번만 확인을 요청합니다."
+    IDS_PS_RST_ASK_STORE  "다시 설치하려면 Add-on Store를 여시겠습니까?"
+    IDS_PS_RST_NO_INSTALL  "관리자가 추가 기능 설치를 사용하지 않도록 설정했습니다. IT 부서에 문의하십시오."
+    IDS_PS_RST_RESULT  "추가 기능 %s개를 설치했습니다(전체 %s개). 로드하려면 지금 Power PDF를 다시 시작하시겠습니까?"
+    IDS_PS_RST_NOT_INSTALLED  "다음 추가 기능을 설치할 수 없습니다.\n%s\n\n나중에 Add-on Store에서 설치할 수 있습니다."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4366,6 +4546,15 @@ BEGIN
     IDS_PSW_CODE_OFFER_LINK  "يقترح الموقع رمز العميل %s. أضفه لترى الوظائف الإضافية المرتبطة به."
     IDS_PSW_CODE_OFFER_DL  "تم تثبيت Add-on Store مع رمز العميل %s. أضفه لترى الوظائف الإضافية المرتبطة به."
     IDS_PSW_CODE_OFFER_HAVE  "رمز العميل %s نشط بالفعل."
+    IDS_PS_RST_DONE  "بعد تحديث Power PDF، استعاد Add-on Store هذه الوظائف الإضافية:\n%s"
+    IDS_PS_RST_RESTART  "أعد تشغيل Power PDF حتى يتم تحميلها."
+    IDS_PS_RST_REINSTALL  "يجب تثبيت هذه الوظائف الإضافية من المتجر مرة أخرى:\n%s"
+    IDS_PS_RST_FAILED  "تعذرت استعادة هذه الوظائف الإضافية:\n%s"
+    IDS_PS_RST_ASK_INSTALL  "هل تريد تثبيتها الآن؟ سيطلب Windows التأكيد مرة واحدة."
+    IDS_PS_RST_ASK_STORE  "هل تريد فتح Add-on Store لتثبيتها مرة أخرى؟"
+    IDS_PS_RST_NO_INSTALL  "أوقف المسؤول تثبيت الوظائف الإضافية. يرجى التواصل مع قسم تقنية المعلومات."
+    IDS_PS_RST_RESULT  "تم تثبيت %s من %s من الوظائف الإضافية. هل تريد إعادة تشغيل Power PDF الآن حتى يتم تحميلها؟"
+    IDS_PS_RST_NOT_INSTALLED  "تعذر تثبيت هذه الوظائف الإضافية:\n%s\n\nيمكنك تثبيتها لاحقًا من Add-on Store."
 END
 
 /////////////////////////////////////////////////////////////////////////////

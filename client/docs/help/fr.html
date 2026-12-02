@@ -239,7 +239,7 @@ a { color: var(--head); }
   <tr><td>M'avertir une fois de chaque nouvelle mise à jour</td><td>L’avertissement unique du chapitre <a href="#updates">Mises à jour</a> (par défaut : activé).</td></tr>
   <tr><td>Journalisation détaillée</td><td>Écrit davantage de détails dans <code>%TEMP%\PluginStore.log</code>, pour le dépannage.</td></tr>
 </table>
-<p>En bas figure la version du client, par exemple « Client Add-on Store version 2.5.0 ».</p>
+<p>En bas figure la version du client, par exemple « Client Add-on Store version 2.6.0 ».</p>
 
 <h1 id="links-from-the-website-manual-installation">Liens depuis le site web, installation manuelle</h1>
 <h2 id="links-from-the-website-manual-installation-install-in-power-pdf">« Installer dans Power PDF »</h2>
@@ -269,6 +269,8 @@ a { color: var(--head); }
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = toujours la fenêtre classique (également possible en tant que valeur HKCU).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = consultation uniquement : aucune installation, mise à jour ou suppression de modules.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = pas de mise à jour automatique du store ; le service informatique déploie les nouvelles versions du MSI.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = après une mise à jour de Power PDF, le store et ses modules ne sont pas rétablis automatiquement et aucune sauvegarde n'est conservée. S'applique aussi tant que la mise à jour de Power PDF a supprimé cette clé : le store en garde une copie.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = la sauvegarde ne garde que la liste des modules, sans copies. Après une mise à jour de Power PDF, le store propose à chaque utilisateur de les réinstaller depuis le store (une confirmation administrateur).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>Un ou plusieurs codes client, séparés par des points-virgules ; verrouillés dans la fenêtre.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = pas de recherche de mises à jour en arrière-plan (ni point, ni avertissement).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = pas d’avertissement unique sur les nouvelles mises à jour, 1 = avertissement activé.</td></tr>
@@ -303,7 +305,7 @@ a { color: var(--head); }
 <h2 id="for-administrators-privacy">Confidentialité</h2>
 <p>Le client n’envoie aucun document, ni aucun nom d’utilisateur ou d’ordinateur. Chaque requête transmet des données techniques au serveur du store :</p>
 <ul>
-  <li>l’identifiant du programme avec les versions du client, de Power PDF et de Windows ainsi que l’architecture du processeur, par exemple <code>AddonStore-PowerPDF/2.5.0 (PowerPDF …; Windows …; x64)</code> ;</li>
+  <li>l’identifiant du programme avec les versions du client, de Power PDF et de Windows ainsi que l’architecture du processeur, par exemple <code>AddonStore-PowerPDF/2.6.0 (PowerPDF …; Windows …; x64)</code> ;</li>
   <li>le mode de licence de Power PDF (<code>cloud</code>, <code>serial</code> ou <code>unknown</code>), afin que le store puisse vérifier s’il peut être utilisé ;</li>
   <li>uniquement avec un code client : les codes et un identifiant d’installation aléatoire de cet utilisateur ; le serveur n’en conserve qu’une valeur de contrôle par livraison.</li>
 </ul>
@@ -367,6 +369,9 @@ a { color: var(--head); }
   <tr><td>Le module « … » est de nouveau disponible. Le réactiver maintenant ?</td><td>De nouveau en service.</td><td><b>Oui</b> et confirmation administrateur.</td></tr>
   <tr><td>Terminé. Redémarrer Power PDF maintenant pour appliquer la modification ?</td><td>Désactivé ou réactivé.</td><td>Redémarrer.</td></tr>
   <tr><td>Le module « … » n'a pas pu être supprimé (erreur …). Contactez votre service informatique.</td><td>Échec de la suppression.</td><td>Faites appel au service informatique.</td></tr>
+  <tr><td>Après la mise à jour de Power PDF, l'Add-on Store a rétabli ces modules : …</td><td>Le store et ses modules ont été rétablis après une mise à jour de Power PDF.</td><td>Rien. Si le message le demande, redémarrer Power PDF.</td></tr>
+  <tr><td>Ces modules doivent être réinstallés depuis le store : … Les installer maintenant ?</td><td>Stratégie <code>UpgradeGuardPackages</code> = 0 : seule la liste des modules a été conservée.</td><td><b>Oui</b> et confirmation administrateur, puis redémarrer Power PDF.</td></tr>
+  <tr><td>Ces modules n'ont pas pu être rétablis : …</td><td>La copie de la sauvegarde a été modifiée, le module exige une version plus récente de Power PDF, ou le dossier Plug-Ins contient une autre version.</td><td>Les réinstaller dans l'Add-on Store.</td></tr>
 </table>
 <h2 id="all-messages-in-the-setup">Dans le programme d’installation</h2>
 <table>
@@ -442,6 +447,7 @@ a { color: var(--head); }
 <h1 id="version-history">Historique des versions</h1>
 <table>
   <tr><th>Version</th><th>Nouveautés</th></tr>
+  <tr><td>2.6.0</td><td>Mises à jour de Power PDF : l'Add-on Store vous indique désormais une fois les modules qu'il a rétablis. Les administrateurs peuvent désactiver le rétablissement automatique ou ne conserver que la liste des modules ; l'Add-on Store propose alors de les réinstaller avec une seule confirmation.</td></tr>
   <tr><td>2.5.0</td><td>Mises à jour de Power PDF : après une mise à jour de Power PDF, l'Add-on Store se rétablit automatiquement avec vos modules, quelques secondes après l'installation et sans nouveau téléchargement. Un module hors service le reste.</td></tr>
   <tr><td>2.4.0</td><td>Codes client depuis un site web : le bouton d'une page client du store, ou l'Add-on Store installé avec son téléchargement, ouvre la fenêtre du store avec le code client déjà saisi. Vous l'ajoutez vous-même.</td></tr>
   <tr><td>2.3.2</td><td>Codes client : pour un code avec de nombreux modules, la liste affiche les quatre premiers et « et N autres » (la liste complète au survol), et les installations uniquement lorsqu'il y a une limite.</td></tr>
@@ -474,6 +480,6 @@ a { color: var(--head); }
   <tr><td>0.5.0</td><td>Évaluations, signalements de problèmes, captures d’écran.</td></tr>
   <tr><td>0.4.0</td><td>Fenêtre moderne du store.</td></tr>
 </table>
-<p>Add-on Store 2.5.0 · Tungsten Automation · Ce manuel décrit le client pour Tungsten Power PDF.</p>
+<p>Add-on Store 2.6.0 · Tungsten Automation · Ce manuel décrit le client pour Tungsten Power PDF.</p>
 </body>
 </html>

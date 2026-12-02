@@ -273,10 +273,17 @@ msiexec /i PluginStore-<version>.msi /qn /norestart /l*v "%TEMP%\AddonStore.log"
   `AllowUnsigned` (DWORD 1, test servers only; client 0.7.1+),
   `PowerPdfUpdates` and `UpdateNotice` (DWORD 0/1; clients 1.6.0+ and
   1.7.0+), `Inventory` (DWORD 0: no daily report for the store's
-  existing-customer evaluation; client 1.8.0+). From 32-bit
-  deployment agents use `reg add ... /reg:64`.
-- Intune detection rule: the file `<bin>\Plug-Ins\PluginStore.zxt` with a
-  minimum version (the ProductCode changes with every version).
+  existing-customer evaluation; client 1.8.0+), `UpgradeGuard` (DWORD 0: the
+  update guard neither backs up nor restores after a Power PDF upgrade) and
+  `UpgradeGuardPackages` (DWORD 0: the backup keeps only the list of add-ons;
+  after an upgrade the client offers each user to install them again from
+  the store with one UAC prompt), both client 2.6.0+; the guard reads them
+  from its own registry backup while an upgrade has deleted the key. From
+  32-bit deployment agents use `reg add ... /reg:64`.
+- Intune detection rule: the file
+  `%ProgramFiles%\Tungsten\Add-on Store\Client\PluginStore.zxt` with a
+  minimum version (client 2.5.0+; before that `<bin>\Plug-Ins\PluginStore.zxt`;
+  the ProductCode changes with every version).
 - **Customer code in the store window, MSI in 21 languages** (client
   0.8.0+): a "Customer code" button in the store header opens a dialog that
   checks the code at `GET /api/customer-code` before saving it (unknown codes

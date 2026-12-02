@@ -17,6 +17,11 @@
 //               finished (Application log, MsiInstaller 1022, 1033, 1035: seconds after a Power
 //               PDF setup ends, before the user opens Power PDF), start of Windows, user sign-in.
 //
+// Policies (C2.6.0, HKLM ...\PluginStore\Policies\Store, or their copy in our registry backup while
+// the upgrade has deleted that key): UpgradeGuard = 0 no restore and no backup; UpgradeGuardPackages
+// = 0 inventory only (no copies; the client offers to install the add-ons again). A Power PDF with a
+// serial number gets nothing back unless the MSI ran with ALLOWNONSAAS=1 (HKLM AllowNonSaas = 1).
+//
 // No other argument, no network, no window. Every path comes from HKLM\SOFTWARE\Kofax\PDF\V1 and
 // from this program's own folder; nothing from the command line or from the backup is ever used
 // as a target. Runs only elevated. Log: <folder>\Logs\guard.log. Exit code 0 = done (also
@@ -100,6 +105,43 @@ bool CurrentHost(std::wstring& root, std::wstring& versionLong)
     DWORD a = GetFileAttributesW(exe.c_str());
     return a != INVALID_FILE_ATTRIBUTES && !(a & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
            !psguard::IsReparse(root + L"\\bin\\Plug-Ins");
+}
+
+// Store policies (C2.6.0), read like the client reads them: HKLM ...\Tungsten Power PDF\PluginStore\
+// Policies\Store, DWORD or a decimal string. The Power PDF upgrade deletes that key, and the guard runs
+// before the next Group Policy refresh: while the PluginStore key is missing, its copy in our registry
+// backup counts. Whenever the live key exists it wins, so a policy IT removed stays removed.
+bool PolicyDword(const wchar_t* name, DWORD& v)
+{
+    std::wstring live = std::wstring(kTppKey) + L"\\PluginStore";
+    HKEY h = NULL;
+    bool liveThere = RegOpenKeyExW(HKEY_LOCAL_MACHINE, live.c_str(), 0, KEY_READ | KEY_WOW64_64KEY, &h) == ERROR_SUCCESS;
+    if (liveThere) RegCloseKey(h);
+    std::wstring key = (liveThere ? live : std::wstring(kRegBackup) + L"\\PluginStore") + L"\\Policies\\Store";
+    DWORD val = 0, size = sizeof(val);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, key.c_str(), name, RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, NULL, &val, &size) == ERROR_SUCCESS)
+    { v = val; return true; }
+    std::wstring s = RegText(HKEY_LOCAL_MACHINE, key.c_str(), name);
+    wchar_t* end = nullptr;
+    unsigned long n = wcstoul(s.c_str(), &end, 10);
+    if (!s.empty() && end && end != s.c_str()) { v = (DWORD)n; return true; }
+    return false;
+}
+
+// UpgradeGuard = 0: nothing is put back and nothing is backed up (IT deploys after an upgrade itself).
+bool GuardOn() { DWORD v = 1; return !PolicyDword(L"UpgradeGuard", v) || v != 0; }
+// UpgradeGuardPackages = 0: inventory only, no copies; the client installs the add-ons again.
+bool CopiesOn() { DWORD v = 1; return !PolicyDword(L"UpgradeGuardPackages", v) || v != 0; }
+
+// Power PDF licensed with a serial number (V1 SerialNumber, the rule of the client and the MSI since
+// C1.9.6): the store is for Power PDF with sign-in. Only when the store MSI was installed with
+// ALLOWNONSAAS=1 (it keeps AllowNonSaas = 1 under HKLM\SOFTWARE\Tungsten\Add-on Store) does the guard
+// put the store back on such a Power PDF.
+bool SerialHostRefused()
+{
+    if (RegText(HKEY_LOCAL_MACHINE, kV1Key, L"SerialNumber").empty()) return false;
+    DWORD v = 0, size = sizeof(v);
+    return !(RegGetValueW(HKEY_LOCAL_MACHINE, kRegBase, L"AllowNonSaas", RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, NULL, &v, &size) == ERROR_SUCCESS && v == 1);
 }
 
 // Creates the backup folder (or takes it over) with its own protected rights.
@@ -327,12 +369,14 @@ std::vector<std::wstring> RestoreIfNeeded(const Paths& p, bool clientWasThere)
 
 bool TakeSnapshot(const Paths& p, const std::vector<std::wstring>& notRestored = {})
 {
-    bool ok = psguard::Snapshot(p.plugins, p.backup, p.root, p.versionLong, WriteLog, notRestored);
+    bool copies = CopiesOn();
+    bool ok = psguard::Snapshot(p.plugins, p.backup, p.root, p.versionLong, WriteLog, notRestored, copies);
     psguard::State now;
     if (ok && psguard::LoadState(p.backup, now))
     {
         BackupRegistry(now);
-        WriteLog(L"backup: " + std::to_wstring(now.addons.size()) + L" add-on(s) of " + p.root);
+        WriteLog(L"backup: " + std::to_wstring(now.addons.size()) + L" add-on(s) of " + p.root +
+                 (copies ? L"" : L" (inventory only, policy UpgradeGuardPackages = 0)"));
     }
     return ok;
 }
@@ -343,6 +387,7 @@ int Deploy(const Paths& p)
     if (!p.host) { WriteLog(L"deploy: no Power PDF found (V1 InstallPath), nothing to do"); return 0; }
     bool clientWasThere = psguard::Exists(p.plugins + L"\\PluginStore.zxt");
     if (!psguard::DeployClient(p.master, p.plugins, WriteLog)) return 1;
+    if (!GuardOn()) { WriteLog(L"policy UpgradeGuard = 0: no restore, no backup"); return 0; }
     if (!SecureFolder(p.backup)) return 0;     // the client works; only the backup is not possible
     TakeSnapshot(p, RestoreIfNeeded(p, clientWasThere));
     return 0;
@@ -351,11 +396,16 @@ int Deploy(const Paths& p)
 // The scheduled task: quick when nothing changed (no copy, no backup), else like --deploy.
 int Check(const Paths& p)
 {
-    if (!p.host) return 0;
+    if (!p.host || !GuardOn()) return 0;
     bool clientThere = psguard::Exists(p.plugins + L"\\PluginStore.zxt");
     psguard::State state;
     bool moved = psguard::LoadState(p.backup, state) && !psguard::SamePath(state.root, p.root);
     if (clientThere && !moved) return 0;
+    if (SerialHostRefused())
+    {
+        WriteLog(L"Power PDF in " + p.root + L" is licensed with a serial number: store and add-ons not put back (backup kept)");
+        return 0;
+    }
     if (!psguard::DeployClient(p.master, p.plugins, WriteLog)) return 1;
     if (!SecureFolder(p.backup)) return 1;
     return TakeSnapshot(p, RestoreIfNeeded(p, clientThere)) ? 0 : 1;
@@ -364,6 +414,7 @@ int Check(const Paths& p)
 int SnapshotCmd(const Paths& p)
 {
     if (!p.host) { WriteLog(L"snapshot: no Power PDF found"); return 0; }
+    if (!GuardOn()) { WriteLog(L"policy UpgradeGuard = 0: no backup"); return 0; }
     if (!SecureFolder(p.backup)) return 1;
     return TakeSnapshot(p, RestoreIfNeeded(p, true)) ? 0 : 1;
 }

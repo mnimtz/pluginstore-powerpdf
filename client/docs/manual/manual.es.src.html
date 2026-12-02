@@ -284,6 +284,8 @@
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = siempre la ventana clásica (también posible como valor en HKCU).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = solo consultar: no se pueden instalar, actualizar ni quitar complementos.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = sin actualización automática de la tienda; el departamento de TI implementa las nuevas versiones del MSI.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = tras una actualización de Power PDF, la tienda y sus complementos no se restauran automáticamente y no se guarda ninguna copia de seguridad. También se aplica mientras la actualización de Power PDF haya borrado esta clave: la tienda guarda una copia.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = la copia de seguridad guarda solo la lista de complementos, sin copias. Tras una actualización de Power PDF, la tienda ofrece a cada usuario volver a instalarlos desde la tienda (una confirmación de administrador).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>Uno o varios códigos de cliente, separados por punto y coma; bloqueados en la ventana.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = sin comprobación de actualizaciones en segundo plano (sin punto, sin aviso).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = sin aviso único de nuevas actualizaciones, 1 = aviso activado.</td></tr>
@@ -382,6 +384,9 @@
   <tr><td>El complemento "…" vuelve a estar disponible. ¿Volver a activarlo ahora?</td><td>De nuevo en servicio.</td><td><b>Sí</b> y confirmación de administrador.</td></tr>
   <tr><td>Listo. ¿Reiniciar Power PDF ahora para que el cambio surta efecto?</td><td>Desactivado o activado.</td><td>Reiniciar.</td></tr>
   <tr><td>No se pudo eliminar el complemento "…" (error …). Póngase en contacto con su departamento de TI.</td><td>No se pudo eliminar.</td><td>Consulte al departamento de TI.</td></tr>
+  <tr><td>Tras la actualización de Power PDF, Add-on Store ha restaurado estos complementos: …</td><td>La tienda y sus complementos se restauraron tras una actualización de Power PDF.</td><td>Nada. Si el mensaje lo indica, reinicie Power PDF.</td></tr>
+  <tr><td>Estos complementos deben volver a instalarse desde la tienda: … ¿Instalarlos ahora?</td><td>Directiva <code>UpgradeGuardPackages</code> = 0: solo se guardó la lista de complementos.</td><td><b>Sí</b> y confirmación de administrador; después reinicie Power PDF.</td></tr>
+  <tr><td>No se pudieron restaurar estos complementos: …</td><td>La copia de seguridad se modificó, el complemento necesita un Power PDF más reciente o la carpeta Plug-Ins contiene otra versión.</td><td>Vuelva a instalarlos en Add-on Store.</td></tr>
 </table>
 <h2>En el programa de instalación</h2>
 <table>
@@ -457,6 +462,7 @@
 <h1>19 Historial de versiones</h1>
 <table>
   <tr><th>Versión</th><th>Novedades</th></tr>
+  <tr><td>2.6.0</td><td>Actualizaciones de Power PDF: Add-on Store le indica ahora una vez qué complementos ha restaurado. Los administradores pueden desactivar la restauración automática o guardar solo una lista de los complementos; Add-on Store ofrece entonces volver a instalarlos con una sola confirmación.</td></tr>
   <tr><td>2.5.0</td><td>Actualizaciones de Power PDF: tras una actualización de Power PDF, la Add-on Store se restablece automáticamente con sus complementos, pocos segundos después de la instalación y sin volver a descargarlos. Un complemento fuera de servicio sigue desactivado.</td></tr>
   <tr><td>2.4.0</td><td>Códigos de cliente desde un sitio web: el botón de una página de cliente del store, o el Add-on Store instalado con su descarga, abre la ventana del store con el código de cliente ya escrito. Usted lo agrega.</td></tr>
   <tr><td>2.3.2</td><td>Códigos de cliente: para un código con muchos complementos, la lista muestra los cuatro primeros y "y N más" (la lista completa al pasar el ratón), y las instalaciones solo donde hay un límite.</td></tr>

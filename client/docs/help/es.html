@@ -239,7 +239,7 @@ a { color: var(--head); }
   <tr><td>Avisarme una vez de cada nueva actualización</td><td>El aviso único del capítulo <a href="#updates">Actualizaciones</a> (valor predeterminado: activado).</td></tr>
   <tr><td>Registro detallado</td><td>Escribe más detalles en <code>%TEMP%\PluginStore.log</code>, para la solución de problemas.</td></tr>
 </table>
-<p>En la parte inferior aparece la versión del cliente, por ejemplo "Cliente Add-on Store versión 2.5.0".</p>
+<p>En la parte inferior aparece la versión del cliente, por ejemplo "Cliente Add-on Store versión 2.6.0".</p>
 
 <h1 id="links-from-the-website-manual-installation">Enlaces desde el sitio web, instalación manual</h1>
 <h2 id="links-from-the-website-manual-installation-install-in-power-pdf">"Instalar en Power PDF"</h2>
@@ -269,6 +269,8 @@ a { color: var(--head); }
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = siempre la ventana clásica (también posible como valor en HKCU).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = solo consultar: no se pueden instalar, actualizar ni quitar complementos.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = sin actualización automática de la tienda; el departamento de TI implementa las nuevas versiones del MSI.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = tras una actualización de Power PDF, la tienda y sus complementos no se restauran automáticamente y no se guarda ninguna copia de seguridad. También se aplica mientras la actualización de Power PDF haya borrado esta clave: la tienda guarda una copia.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = la copia de seguridad guarda solo la lista de complementos, sin copias. Tras una actualización de Power PDF, la tienda ofrece a cada usuario volver a instalarlos desde la tienda (una confirmación de administrador).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>Uno o varios códigos de cliente, separados por punto y coma; bloqueados en la ventana.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = sin comprobación de actualizaciones en segundo plano (sin punto, sin aviso).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = sin aviso único de nuevas actualizaciones, 1 = aviso activado.</td></tr>
@@ -303,7 +305,7 @@ a { color: var(--head); }
 <h2 id="for-administrators-privacy">Privacidad</h2>
 <p>El cliente no envía documentos ni nombres de usuarios o equipos. Cada solicitud transmite datos técnicos al servidor de la tienda:</p>
 <ul>
-  <li>el identificador del programa con las versiones del cliente, de Power PDF y de Windows y la arquitectura del procesador, por ejemplo <code>AddonStore-PowerPDF/2.5.0 (PowerPDF …; Windows …; x64)</code>;</li>
+  <li>el identificador del programa con las versiones del cliente, de Power PDF y de Windows y la arquitectura del procesador, por ejemplo <code>AddonStore-PowerPDF/2.6.0 (PowerPDF …; Windows …; x64)</code>;</li>
   <li>el modo de licencia de Power PDF (<code>cloud</code>, <code>serial</code> o <code>unknown</code>), para que la tienda pueda comprobar si se puede usar;</li>
   <li>solo con un código de cliente: los códigos y un identificador de instalación aleatorio de este usuario; el servidor solo guarda un valor de comprobación de este por suministro.</li>
 </ul>
@@ -367,6 +369,9 @@ a { color: var(--head); }
   <tr><td>El complemento "…" vuelve a estar disponible. ¿Volver a activarlo ahora?</td><td>De nuevo en servicio.</td><td><b>Sí</b> y confirmación de administrador.</td></tr>
   <tr><td>Listo. ¿Reiniciar Power PDF ahora para que el cambio surta efecto?</td><td>Desactivado o activado.</td><td>Reiniciar.</td></tr>
   <tr><td>No se pudo eliminar el complemento "…" (error …). Póngase en contacto con su departamento de TI.</td><td>No se pudo eliminar.</td><td>Consulte al departamento de TI.</td></tr>
+  <tr><td>Tras la actualización de Power PDF, Add-on Store ha restaurado estos complementos: …</td><td>La tienda y sus complementos se restauraron tras una actualización de Power PDF.</td><td>Nada. Si el mensaje lo indica, reinicie Power PDF.</td></tr>
+  <tr><td>Estos complementos deben volver a instalarse desde la tienda: … ¿Instalarlos ahora?</td><td>Directiva <code>UpgradeGuardPackages</code> = 0: solo se guardó la lista de complementos.</td><td><b>Sí</b> y confirmación de administrador; después reinicie Power PDF.</td></tr>
+  <tr><td>No se pudieron restaurar estos complementos: …</td><td>La copia de seguridad se modificó, el complemento necesita un Power PDF más reciente o la carpeta Plug-Ins contiene otra versión.</td><td>Vuelva a instalarlos en Add-on Store.</td></tr>
 </table>
 <h2 id="all-messages-in-the-setup">En el programa de instalación</h2>
 <table>
@@ -442,6 +447,7 @@ a { color: var(--head); }
 <h1 id="version-history">Historial de versiones</h1>
 <table>
   <tr><th>Versión</th><th>Novedades</th></tr>
+  <tr><td>2.6.0</td><td>Actualizaciones de Power PDF: Add-on Store le indica ahora una vez qué complementos ha restaurado. Los administradores pueden desactivar la restauración automática o guardar solo una lista de los complementos; Add-on Store ofrece entonces volver a instalarlos con una sola confirmación.</td></tr>
   <tr><td>2.5.0</td><td>Actualizaciones de Power PDF: tras una actualización de Power PDF, la Add-on Store se restablece automáticamente con sus complementos, pocos segundos después de la instalación y sin volver a descargarlos. Un complemento fuera de servicio sigue desactivado.</td></tr>
   <tr><td>2.4.0</td><td>Códigos de cliente desde un sitio web: el botón de una página de cliente del store, o el Add-on Store instalado con su descarga, abre la ventana del store con el código de cliente ya escrito. Usted lo agrega.</td></tr>
   <tr><td>2.3.2</td><td>Códigos de cliente: para un código con muchos complementos, la lista muestra los cuatro primeros y "y N más" (la lista completa al pasar el ratón), y las instalaciones solo donde hay un límite.</td></tr>
@@ -474,6 +480,6 @@ a { color: var(--head); }
   <tr><td>0.5.0</td><td>Valoraciones, informes de problemas, capturas de pantalla.</td></tr>
   <tr><td>0.4.0</td><td>Ventana moderna de la tienda.</td></tr>
 </table>
-<p>Add-on Store 2.5.0 · Tungsten Automation · Este manual describe el cliente para Tungsten Power PDF.</p>
+<p>Add-on Store 2.6.0 · Tungsten Automation · Este manual describe el cliente para Tungsten Power PDF.</p>
 </body>
 </html>

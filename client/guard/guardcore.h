@@ -46,7 +46,8 @@ struct Addon
     std::wstring id, version, minHost;
     bool suspended = false;            // Plug-Ins\<name>.zxt.suspended (out of service, C2.3.0)
     bool pending = false;              // could not be put back into the current host; the copy is kept
-    std::vector<FileRec> files;
+    std::wstring title;                // English name from the manifest ("" = none), for the client's notice
+    std::vector<FileRec> files;        // empty: inventory only (policy UpgradeGuardPackages = 0), no copy
 };
 
 struct State
@@ -356,7 +357,8 @@ inline void SweepOld(const std::wstring& dir, const std::wstring& prefix)
 // ---------------------------------------------------------------------------
 // state.tsv: one record per line, fields separated by TAB (never part of a Windows file name)
 //   host <TAB> root <TAB> versionLong
-//   addon <TAB> name <TAB> id <TAB> version <TAB> minPowerPdfVersion <TAB> 0|1 (suspended) <TAB> 0|1 (pending)
+//   addon <TAB> name <TAB> id <TAB> version <TAB> minPowerPdfVersion <TAB> 0|1 (suspended) <TAB> 0|1 (pending) <TAB> title
+//   (an add-on without file lines is inventory only: nothing to copy back, the client installs it again)
 //   file <TAB> name <TAB> rel <TAB> size <TAB> mtime <TAB> sha256
 // ---------------------------------------------------------------------------
 
@@ -372,7 +374,7 @@ inline std::string FormatState(const State& s)
     t += L"host\t" + s.root + L"\t" + s.versionLong + L"\n";
     for (const Addon& a : s.addons)
     {
-        t += L"addon\t" + a.name + L"\t" + a.id + L"\t" + a.version + L"\t" + a.minHost + L"\t" + (a.suspended ? L"1" : L"0") + L"\t" + (a.pending ? L"1" : L"0") + L"\n";
+        t += L"addon\t" + a.name + L"\t" + a.id + L"\t" + a.version + L"\t" + a.minHost + L"\t" + (a.suspended ? L"1" : L"0") + L"\t" + (a.pending ? L"1" : L"0") + L"\t" + a.title + L"\n";
         for (const FileRec& f : a.files)
             t += L"file\t" + a.name + L"\t" + f.rel + L"\t" + std::to_wstring(f.size) + L"\t" + std::to_wstring(f.mtime) + L"\t" + f.sha + L"\n";
     }
@@ -409,12 +411,13 @@ inline bool ParseState(const std::string& utf8, State& s)
         if (line.empty() || line[0] == L'#') continue;
         std::vector<std::wstring> f = SplitTabs(line);
         if (f[0] == L"host" && f.size() == 3) { s.root = f[1]; s.versionLong = f[2]; host = true; }
-        else if (f[0] == L"addon" && (f.size() == 6 || f.size() == 7))
+        else if (f[0] == L"addon" && f.size() >= 6 && f.size() <= 8)
         {
             if (!SafeName(f[1])) return false;
             Addon a;
             a.name = f[1]; a.id = f[2]; a.version = f[3]; a.minHost = f[4]; a.suspended = f[5] == L"1";
-            a.pending = f.size() == 7 && f[6] == L"1";
+            a.pending = f.size() >= 7 && f[6] == L"1";
+            if (f.size() == 8 && f[7].size() <= 200) a.title = f[7];
             s.addons.push_back(a);
         }
         else if (f[0] == L"file" && f.size() == 6)
@@ -463,6 +466,11 @@ inline std::vector<Addon> ScanInstalled(const std::wstring& plugins, const Log& 
         a.version = JsonValue(json, "version");
         a.minHost = JsonValue(json, "minPowerPdfVersion");
         if (a.id.empty() || !CleanField(a.id) || !CleanField(a.version) || !CleanField(a.minHost)) continue;
+        size_t nameAt = json.find("\"name\"");
+        size_t brace = nameAt == std::string::npos ? nameAt : json.find_first_not_of(" \t\r\n:", nameAt + 6);
+        if (brace != std::string::npos && json[brace] == '{')                    // "name": {"en": "..."}
+            a.title = JsonValue(json.substr(brace, json.find('}', brace) - brace), "en");
+        if (!CleanField(a.title)) a.title.clear();
         std::wstring zxt = n + L".zxt";
         if (!Exists(plugins + L"\\" + zxt)) { zxt += L".suspended"; a.suspended = true; }
         if (!Exists(plugins + L"\\" + zxt) || IsDir(plugins + L"\\" + zxt) || IsReparse(plugins + L"\\" + zxt))
@@ -547,12 +555,13 @@ inline bool BackupIntact(const std::wstring& backup, const Addon& a)
 // only when the add-on is gone completely (removed in the store). It is kept when the add-on
 // is still partly there (damaged), and kept as pending when the last restore could not put it
 // back (notRestored) or it was pending already; pending ends when the add-on is installed again.
-// The caller restores first when the host changed.
+// The caller restores first when the host changed. copies = false (policy UpgradeGuardPackages = 0):
+// inventory only, every copy is removed and the add-ons are listed without files.
 // ---------------------------------------------------------------------------
 
 inline bool Snapshot(const std::wstring& plugins, const std::wstring& backup, const std::wstring& root,
                      const std::wstring& versionLong, const Log& log,
-                     const std::vector<std::wstring>& notRestored = std::vector<std::wstring>())
+                     const std::vector<std::wstring>& notRestored = std::vector<std::wstring>(), bool copies = true)
 {
     if (!MakeDirs(backup + L"\\addons")) { log(L"backup folder not usable"); return false; }
     State before;
@@ -563,6 +572,12 @@ inline bool Snapshot(const std::wstring& plugins, const std::wstring& backup, co
     for (Addon a : ScanInstalled(plugins, log))
     {
         const Addon* old = Find(before.addons, a.name);
+        if (!copies)
+        {
+            a.files.clear();
+            now.addons.push_back(a);
+            continue;
+        }
         if (old && SameFiles(a, *old) && Exists(backup + L"\\addons\\" + a.name))
         {
             for (size_t i = 0; i < a.files.size(); ++i) a.files[i].sha = old->files[i].sha;
@@ -597,12 +612,13 @@ inline bool Snapshot(const std::wstring& plugins, const std::wstring& backup, co
     // add-ons of the backup that are not (completely) installed
     for (const Addon& old : before.addons)
     {
-        if (Find(now.addons, old.name) || !Exists(backup + L"\\addons\\" + old.name)) continue;
+        if (Find(now.addons, old.name) || (!old.files.empty() && !Exists(backup + L"\\addons\\" + old.name))) continue;
         bool waiting = old.pending || Listed(notRestored, old.name);
         bool trace = HasTrace(plugins, old.name);
         if (!waiting && !trace) continue;            // removed: dropped below
         Addon keep = old;
         keep.pending = waiting;
+        if (!copies) keep.files.clear();
         now.addons.push_back(keep);
         log(L"kept backup of " + old.name + L" " + old.version + (waiting ? L" (not restored yet)" : L" (incomplete in Plug-Ins)"));
     }
@@ -615,7 +631,7 @@ inline bool Snapshot(const std::wstring& plugins, const std::wstring& backup, co
         {
             std::wstring n = fd.cFileName;
             if (n == L"." || n == L"..") continue;
-            if (!Find(now.addons, n)) { DeleteTree(backup + L"\\addons\\" + n); if (n[0] != L'.') log(L"dropped backup of " + n); }
+            if (!copies || !Find(now.addons, n)) { DeleteTree(backup + L"\\addons\\" + n); if (n[0] != L'.') log(L"dropped backup of " + n); }
         } while (FindNextFileW(h, &fd));
         FindClose(h);
     }
@@ -627,9 +643,10 @@ inline bool Snapshot(const std::wstring& plugins, const std::wstring& backup, co
 // Restore into a (new) Plug-Ins folder. Never overwrites. An add-on whose files are all there is
 // left alone. One that is partly there is completed only when every file that is there is the
 // backed-up one (same SHA-256) and its .zxt is in the backed-up form (active / out of service);
-// else it is left alone and reported "incomplete". Report lines "restored|repaired|newer-host|
-// damaged|incomplete|failed <TAB> name <TAB> version". notRestored names every add-on that is
-// still missing something afterwards, so the next snapshot keeps its copy.
+// else it is left alone and reported "incomplete". An inventory-only entry (no files) is reported
+// "reinstall". Report lines "restored|repaired|reinstall|newer-host|damaged|incomplete|failed <TAB>
+// name <TAB> version <TAB> id <TAB> title" (read by the client, store/restorenotice.h). notRestored
+// names every add-on that is still missing something afterwards, so the next snapshot keeps it.
 // ---------------------------------------------------------------------------
 
 struct RestoreResult
@@ -644,16 +661,25 @@ inline RestoreResult Restore(const std::wstring& backup, const State& state, con
     RestoreResult r;
     for (const Addon& a : state.addons)
     {
+        auto line = [&](const wchar_t* kind) { return std::wstring(kind) + L"\t" + a.name + L"\t" + a.version + L"\t" + a.id + L"\t" + a.title; };
+        auto fail = [&](const wchar_t* kind, const std::wstring& why) {
+            log(L"not restored " + a.name + L" " + a.version + L": " + why);
+            r.report.push_back(line(kind));
+            r.notRestored.push_back(a.name);
+            ++r.failed;
+        };
+        if (a.files.empty())                       // inventory only: the client installs it again from the store
+        {
+            if (Exists(plugins + L"\\" + a.name + L"\\manifest.json") &&
+                (Exists(plugins + L"\\" + a.name + L".zxt") || Exists(plugins + L"\\" + a.name + L".zxt.suspended")))
+            { ++r.skipped; continue; }
+            fail(L"reinstall", L"inventory only, to be installed again from the store");
+            continue;
+        }
         std::vector<const FileRec*> missing, there;
         for (const FileRec& f : a.files)
             (Exists(plugins + L"\\" + f.rel) ? there : missing).push_back(&f);
         if (missing.empty()) { ++r.skipped; continue; }
-        auto fail = [&](const wchar_t* kind, const std::wstring& why) {
-            log(L"not restored " + a.name + L" " + a.version + L": " + why);
-            r.report.push_back(std::wstring(kind) + L"\t" + a.name + L"\t" + a.version);
-            r.notRestored.push_back(a.name);
-            ++r.failed;
-        };
         // the other form of the .zxt (out of service instead of active, or the reverse) counts as a change
         std::wstring otherZxt = plugins + L"\\" + a.name + (a.suspended ? L".zxt" : L".zxt.suspended");
         bool partly = !there.empty() || Exists(otherZxt);
@@ -683,12 +709,12 @@ inline RestoreResult Restore(const std::wstring& backup, const State& state, con
         if (partly)
         {
             log(L"repaired " + a.name + L" " + a.version + L" (" + std::to_wstring(copied.size()) + L" file(s) were missing)");
-            r.report.push_back(L"repaired\t" + a.name + L"\t" + a.version);
+            r.report.push_back(line(L"repaired"));
         }
         else
         {
             log(L"restored " + a.name + L" " + a.version + (a.suspended ? L" (out of service)" : L""));
-            r.report.push_back(L"restored\t" + a.name + L"\t" + a.version);
+            r.report.push_back(line(L"restored"));
         }
         ++r.restored;
     }

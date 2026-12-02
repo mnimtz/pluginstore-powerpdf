@@ -284,6 +284,8 @@
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = always the classic window (also possible as an HKCU value).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = browse only: no installing, updating or removing of add-ons.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = no self-update of the store; IT deploys new MSI versions.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = after a Power PDF update, the store and its add-ons are not put back automatically, and no backup is kept. Also applies while the Power PDF update has removed this key: the store keeps a copy of it.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = the backup keeps only the list of add-ons, no copies. After a Power PDF update, the store offers each user to install them again from the store (one administrator confirmation).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>One or more customer codes, separated by semicolons; locked in the window.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = no background update check (no dot, no notice).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = no one-time notice about new updates, 1 = notice on.</td></tr>
@@ -382,6 +384,9 @@
   <tr><td>The add-on “…” is available again. Switch it on again now?</td><td>Back in service.</td><td><b>Yes</b> and administrator confirmation.</td></tr>
   <tr><td>Done. Restart Power PDF now so the change takes effect?</td><td>Switched off or on.</td><td>Restart.</td></tr>
   <tr><td>The add-on “…” could not be removed (error …). Please contact your IT department.</td><td>Removal failed.</td><td>Involve IT.</td></tr>
+  <tr><td>After the Power PDF update, the Add-on Store put these add-ons back: …</td><td>The store and its add-ons were restored after a Power PDF update.</td><td>Nothing. If the message says so, restart Power PDF.</td></tr>
+  <tr><td>These add-ons have to be installed again from the store: … Install them now?</td><td>Policy <code>UpgradeGuardPackages</code> = 0: only the list of add-ons was kept.</td><td><b>Yes</b> and administrator confirmation, then restart Power PDF.</td></tr>
+  <tr><td>These add-ons could not be put back: …</td><td>The copy in the backup was changed, the add-on needs a newer Power PDF, or the Plug-Ins folder holds a different version.</td><td>Install them again in the Add-on Store.</td></tr>
 </table>
 <h2>In the setup</h2>
 <table>
@@ -457,6 +462,7 @@
 <h1>19 Version history</h1>
 <table>
   <tr><th>Version</th><th>What's new</th></tr>
+  <tr><td>2.6.0</td><td>Power PDF updates: the Add-on Store now tells you once which add-ons it put back. Administrators can switch the automatic restore off, or keep only a list of the add-ons; the Add-on Store then offers to install them again with one confirmation.</td></tr>
   <tr><td>2.5.0</td><td>Power PDF updates: after an update of Power PDF, the Add-on Store restores itself and your add-ons automatically, a few seconds after setup and without a new download. An add-on that is out of service stays off.</td></tr>
   <tr><td>2.4.0</td><td>Customer codes from a website: the button on a customer page of the store, or the Add-on Store installed with its download, opens the store window with the customer code filled in. You add it yourself.</td></tr>
   <tr><td>2.3.2</td><td>Customer codes: for a code with many add-ons the list shows the first four and "and N more" (the whole list when you point at it), and installations only where there is a limit.</td></tr>

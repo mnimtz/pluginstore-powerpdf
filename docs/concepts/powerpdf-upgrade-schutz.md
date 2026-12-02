@@ -182,19 +182,34 @@ Ein benannter Mutex verhindert gleichzeitige Läufe.
 
 ## Erster Start nach der Wiederherstellung
 
-Der Client findet `restore-report.json` und zeigt einen In-Page-Dialog im
-Store-Stil (kein Browser-Popup):
+**Gebaut in C2.6.0** (`client/store/restorecore.h`, `restorenotice.cpp`):
+Acht Sekunden nach dem Start liest der Client `Backup\restore-report.tsv`
+(Benutzer dürfen lesen). Gehört der Bericht zu diesem Power PDF und hat der
+Benutzer ihn noch nicht gesehen (HKCU `RestoreReportSeen` = Schreibzeit des
+Berichts), zeigt er einmal eine Meldung über dem Power-PDF-Hauptfenster, nie
+über einem Dialog von Power PDF oder dem Store-Fenster:
 
-> Power PDF wurde auf 2026.4 aktualisiert. Der Add-on Store hat 8 Add-ons
-> wiederhergestellt. 1 Add-on braucht eine neue Version.
-> [Jetzt aktualisieren] [Später]
+- wiederhergestellte Add-ons (`restored`, `repaired`), dazu der Hinweis auf
+  einen Neustart, wenn der Bericht nach dem Start dieses Power PDF entstand;
+- Add-ons zum Neuinstallieren (`reinstall`, Richtlinie
+  `UpgradeGuardPackages = 0`) mit dem Angebot "Jetzt installieren?". Ja lädt
+  den Katalog, nimmt je Id die passende Version (live vor Beta, Mindestversion
+  von Power PDF) und installiert alle mit **einer** UAC-Abfrage
+  (`PSInstallPackages`, dieselben Prüfungen und Schritte wie die
+  Einzelinstallation). Danach Ergebnis und Neustart-Angebot;
+- nicht wiederhergestellte Add-ons (`newer-host`, `damaged`, `incomplete`,
+  `failed`) mit dem Angebot, den Store zu öffnen.
 
-- "Jetzt aktualisieren" läuft über den normalen Installationsweg (Download,
-  Prüfung, eine UAC-Abfrage für alle vorgemerkten Add-ons).
-- Der Client repariert seine Menüband-Einträge wie nach einer Installation
-  (`layoutpatch.h`), denn die Vorlage in Program Files ist neu.
-- Danach löscht er den Bericht. Dieselbe Information steht im Store unter
-  "Installiert" als Hinweiszeile, bis der Anwender sie schließt.
+Was inzwischen wieder installiert ist (auch von einem anderen Benutzer),
+fällt aus den Listen. Ein Bericht, der nur noch "wiederhergestellt" enthält
+und älter als zwei Wochen ist, wird still als gesehen markiert. Mit
+`DisableInstall` verweist die Meldung an die IT. Der Bericht bleibt liegen;
+der Wächter überschreibt ihn beim nächsten Wiederherstellen.
+
+Die Menüband-Gruppen kommen bei neu installierten Add-ons wie bei jeder
+Installation in das Benutzerlayout (`layoutpatch.h`). Die zuerst geplante
+Hinweiszeile unter "Installiert" entfällt: Ein Add-on, das nicht
+zurückgespielt wurde, ist nicht installiert und steht dort gar nicht.
 
 ## Einstellungen und Richtlinien
 
@@ -203,8 +218,14 @@ Store-Stil (kein Browser-Popup):
 | HKLM-Richtlinie `Store\UpgradeGuard` | 0 = Wächter aus, 1 = an | an |
 | HKLM-Richtlinie `Store\UpgradeGuardPackages` | 0 = nur Inventar sichern, Pakete nach dem Upgrade neu laden | 1 (Pakete sichern) |
 
-Da das Upgrade die HKLM-Richtlinien löscht, spiegelt der Client beide Werte
-in `state.json`. Der Wächter liest sie dort.
+Da das Upgrade die HKLM-Richtlinien löscht, liest der Wächter (C2.6.0) den
+Schlüssel `Policies\Store` selbst, solange `PluginStore` noch da ist, sonst
+seine Kopie unter `HKLM\SOFTWARE\Tungsten\Add-on Store\Backup\Registry\PluginStore\Policies\Store`
+(die Registry-Sicherung aus Etappe 1). DWORD oder Zahl als Text, wie im
+Client. `UpgradeGuard = 0`: keine Wiederherstellung, keine Sicherung;
+`--deploy` spielt nur den Client ein. `UpgradeGuardPackages = 0`: Die
+Sicherung löscht ihre Kopien und führt nur das Inventar (Zeilen ohne
+Dateien); die Wiederherstellung meldet diese Add-ons als `reinstall`.
 
 Für Firmen mit Intune oder SCCM: Erkennungsregel des Store-MSI auf
 `%ProgramFiles%\Tungsten\Add-on Store\PluginStore.zxt` legen. Wer nach einem
@@ -266,11 +287,12 @@ Add-ons und ihre Funktionen, nicht nur Dateien auf der Platte.
    wird beim Installieren von 2.5.0 sofort gesichert (`--deploy` macht eine
    Sicherung), eine Erst-Sicherung beim ersten Client-Start entfällt.
    40 Prüfungen in `client/tests/guard_tests.cpp`.
-2. **Bericht und Richtlinien:** Dialog im Client aus `restore-report.tsv`,
-   Hinweis "braucht neue Version" unter "Installiert", Richtlinien
-   `UpgradeGuard` und `UpgradeGuardPackages`.
-3. **Perpetual-Erkennung** (Entscheidung 5), danach Veracode-Vorabcheck und
-   echtes Upgrade auf x64 und ARM64.
+2. **Bericht, Richtlinien, Perpetual (C2.6.0, gebaut):** Meldung im Client
+   aus `restore-report.tsv` mit Sammelinstallation (eine UAC-Abfrage),
+   Richtlinien `UpgradeGuard` und `UpgradeGuardPackages` (Inventarmodus),
+   Perpetual-Erkennung (Entscheidung 5). Wächter 1.1.0, 58 Prüfungen in
+   `guard_tests.cpp`, 30 in `restorenotice_tests.cpp`.
+3. **Veracode-Vorabcheck und echtes Upgrade** auf x64 und ARM64.
 
 **Zeitdruck:** Die neue Client-Version muss auf den Rechnern sein, **bevor**
 dort Power PDF 2026.4 installiert wird. Bis dahin gilt für Kunden die
@@ -309,9 +331,9 @@ Getroffen (Marcus, Empfehlungen übernommen):
    selbst. Das MSI von 2.5.0 sichert den Bestand gleich bei der Installation,
    ohne Download und auch für Versionen, die der Server nicht mehr anbietet.
 
-Noch offen:
-
-5. **Perpetual-Build erkennen:** Welcher Registry-Wert unterscheidet SaaS und
-   Perpetual in 2026.4 (`LicensingType` = 9 bei SaaS?) Klären mit dem
-   Power-PDF-Team oder einer Perpetual-Testinstallation. Bis dahin erkennt
-   der Wächter nur "Business" und die Mindestversion.
+5. **Perpetual-Build erkennen (gelöst in C2.6.0):** dieselbe Regel wie im
+   Client (`PSLicenseMode` "serial") und in der Startbedingung des MSI
+   (`PPDFSERIAL`): `V1\SerialNumber` gesetzt heißt Lizenz mit Seriennummer.
+   Dann spielt `--check` nichts ein und behält die Sicherung. Ausnahme: Das
+   MSI wurde mit `ALLOWNONSAAS=1` installiert; das merkt es sich seit 2.6.0
+   als `HKLM\SOFTWARE\Tungsten\Add-on Store` `AllowNonSaas` = 1.

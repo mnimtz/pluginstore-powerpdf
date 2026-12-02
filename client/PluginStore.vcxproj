@@ -149,6 +149,8 @@
     <ClInclude Include="store\link.h" />
     <ClInclude Include="store\webui.h" />
     <ClInclude Include="store\helpwin.h" />
+    <ClInclude Include="store\restorecore.h" />
+    <ClInclude Include="store\restorenotice.h" />
     <ClInclude Include="store\helpcore.h" />
     <ClInclude Include="common\addonhelp.h" />
     <ClInclude Include="res\Resource.h" />
@@ -181,6 +183,7 @@
     <ClCompile Include="store\inventory.cpp" />
     <ClCompile Include="store\webui.cpp" />
     <ClCompile Include="store\helpwin.cpp" />
+    <ClCompile Include="store\restorenotice.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

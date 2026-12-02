@@ -149,6 +149,14 @@
          only at the first sign-in. ALLOWNONSAAS=1 lets administrators install anyway. -->
     <!-- Secure: the value reaches the elevated part of an interactive install too (C1.9.7) -->
     <Property Id="ALLOWNONSAAS" Secure="yes" />
+    <!-- C2.6.0: an earlier install with ALLOWNONSAAS=1 left AllowNonSaas = 1 (component cmpAllowNonSaas);
+         an update (also the self-update) keeps that decision, else the value would go with the old version
+         and the update guard would no longer put the store back on this Power PDF -->
+    <Property Id="ALLOWNONSAASKEPT">
+      <RegistrySearch Id="AllowNonSaasKept" Root="HKLM" Key="SOFTWARE\Tungsten\Add-on Store"
+                      Name="AllowNonSaas" Type="raw" Win64="yes" />
+    </Property>
+    <SetProperty Id="ALLOWNONSAAS" Value="1" After="AppSearch" Sequence="both"><![CDATA[ALLOWNONSAASKEPT = "#1" AND NOT ALLOWNONSAAS]]></SetProperty>
     <Property Id="PPDFSERIAL">
       <RegistrySearch Id="KofaxV1Serial" Root="HKLM" Key="SOFTWARE\Kofax\PDF\V1"
                       Name="SerialNumber" Type="raw" Win64="yes" />
@@ -243,6 +251,13 @@
             <Component Id="cmpGuard" Guid="{5D2A8FC8-FB23-4956-B026-86F4E2EACFFD}" Win64="yes">
               <File Id="filGuard" Source="$(var.ProjectDir)\guard\Release\AddonStoreGuard.exe"
                     Name="AddonStoreGuard.exe" KeyPath="yes" />
+            </Component>
+            <!-- C2.6.0: installed with ALLOWNONSAAS=1 on a Power PDF with a serial number: the update guard may
+                 put the store back there after a Power PDF upgrade (otherwise it leaves such a Power PDF alone) -->
+            <Component Id="cmpAllowNonSaas" Guid="{0E4C7B91-3A52-4F6D-8B1E-6D29C5A7F340}" Win64="yes">
+              <Condition><![CDATA[ALLOWNONSAAS = "1"]]></Condition>
+              <RegistryValue Root="HKLM" Key="SOFTWARE\Tungsten\Add-on Store" Name="AllowNonSaas"
+                             Type="integer" Value="1" KeyPath="yes" />
             </Component>
             <Directory Id="CLIENTDIR" Name="Client">
 
@@ -453,6 +468,7 @@
     <Feature Id="Core" Title="Add-on Store" Level="1" Absent="disallow">
       <ComponentRef Id="cmpPlugin" />
       <ComponentRef Id="cmpGuard" />
+      <ComponentRef Id="cmpAllowNonSaas" />
       <ComponentRef Id="cmpFreshInstall" />
       <ComponentRef Id="cmpLink" />
       <ComponentRef Id="cmpInstallSource" />

@@ -17,6 +17,7 @@
 #include <shellapi.h>
 #include <wincrypt.h>
 #include <vector>
+#include <algorithm>
 
 #pragma comment(lib, "bcrypt.lib")
 #pragma comment(lib, "crypt32.lib")
@@ -273,7 +274,8 @@ static bool RunElevated(const std::wstring& script, HWND owner, DWORD timeoutMs,
     return true;
 }
 
-int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
+// The checks before any download. 0 = fine, else the install return code (install.h).
+static int CheckEntry(const PSCatalogEntry& e, const std::wstring& pluginsDir)
 {
     if (PSPolicyNoInstall())
     {
@@ -282,7 +284,6 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
     }
     if (!PSIsValidZxtName(e.zxtName)) return 4;
     if (!PSSignatureValid(e)) return 6;   // not signed by a trusted store key
-    std::wstring pluginsDir = PluginsDir();
     if (pluginsDir.empty()) return 5;
 
     // C1.3.1: the store client updates itself only through its MSI; a block of the
@@ -305,11 +306,15 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
         FPLogW(L"[Store] %s.zxt belongs to %s, not to %s; not installed", e.zxtName.c_str(), ownerId.c_str(), e.id.c_str());
         return 12;
     }
+    return 0;
+}
 
-    std::wstring ppak = TempPackagePath(e);
+// Download (user context, never more than the catalog announced) and hash check against the
+// catalog. 0 = ppak holds the verified package; 1, 2 or 13 as in install.h (nothing left behind).
+static int DownloadVerified(const PSCatalogEntry& e, std::wstring& ppak)
+{
+    ppak = TempPackagePath(e);
     if (ppak.empty()) return 1;
-
-    // 1) download (user context); never more than the catalog announced
     DWORD status = 0;
     unsigned long long cap = DownloadCap(e.sizeBytes);
     if (!PSHttpGetFile(e.downloadUrl, ppak, &status, cap))
@@ -321,8 +326,6 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
         }
         return 1;
     }
-
-    // 2) verify (user context): the catalog hash is authoritative
     std::wstring actual = Sha256File(ppak);
     if (_wcsicmp(actual.c_str(), e.sha256.c_str()) != 0)
     {
@@ -330,27 +333,27 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
         DeleteFileW(ppak.c_str());
         return 2;
     }
+    return 0;
+}
 
-    // 3) ONE elevated PowerShell. It copies the package into a staging folder
-    //    under Plug-Ins (writable for administrators only), checks the hash
-    //    AGAIN there and only then extracts it, so nothing can swap the file
-    //    in the user's TEMP folder between the check above and the install.
-    //    x64 binary on every machine for now; Power PDF on Windows-on-ARM runs
-    //    ARM64EC and loads x64 plug-ins (verified on an ARM64 machine).
-    //    A plug-in that is loaded in the running Power PDF cannot be
-    //    overwritten, but a loaded DLL CAN be renamed; the stale copy is swept
-    //    on the next store operation.
+static std::wstring UpperHash(const PSCatalogEntry& e)
+{
     std::wstring sha = e.sha256;
     for (auto& c : sha) c = (wchar_t)towupper(c);
-    std::wstring script = std::wstring() +
-        L"$ErrorActionPreference='Stop'\r\n" +
-        L"$src=" + PsQuote(ppak) + L"\r\n" +
-        L"$plugins=" + PsQuote(pluginsDir) + L"\r\n" +
-        L"$name=" + PsQuote(e.zxtName) + L"\r\n" +
-        L"$sha=" + PsQuote(sha) + L"\r\n" +
-        L"$rc=0\r\n" +
-        BinFunctions() +
-        psmanual::RegistryFunctions() +
+    return sha;
+}
+
+// The elevated lines that install ONE package: $src (verified .ppak), $name (zxt name), $sha (upper
+// case) in, $rc out (0, 4 failed, 8 no x64 binary, 9 hash changed). It copies the package into a
+// staging folder under Plug-Ins (writable for administrators only), checks the hash AGAIN there and
+// only then extracts it, so nothing can swap the file in the user's TEMP folder between the check
+// and the install. x64 binary on every machine for now; Power PDF on Windows-on-ARM runs ARM64EC and
+// loads x64 plug-ins (verified on an ARM64 machine). A plug-in that is loaded in the running Power
+// PDF cannot be overwritten, but a loaded DLL CAN be renamed; the stale copy is swept on the next
+// store operation.
+static std::wstring InstallBody()
+{
+    return std::wstring() +
         L"$stage=Join-Path $plugins ('.psstage-'+[guid]::NewGuid().ToString('N'))\r\n" +
         L"try {\r\n" +
         L"  Add-Type -AssemblyName System.IO.Compression.FileSystem\r\n" +
@@ -384,10 +387,46 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
         L"    }\r\n" +
         L"  }\r\n" +
         L"} catch { $rc=4 }\r\n" +
-        L"finally { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }\r\n" +
-        // C2.0.1: an add-on installed manually keeps its "Apps and features" entry; show the new version there
-        L"if ($rc -eq 0) { Set-ManualVersion " + PsQuote(psmanual::SafeId(e.id)) + L" (Join-Path $plugins $name) " +
-            PsQuote(psmanual::IsValidVersion(e.version) ? e.version : std::wstring()) + L" }\r\n" +
+        L"finally { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }\r\n";
+}
+
+// C2.0.1: an add-on installed manually keeps its "Apps and features" entry; show the new version there
+static std::wstring ManualVersionLine(const PSCatalogEntry& e)
+{
+    return L"Set-ManualVersion " + PsQuote(psmanual::SafeId(e.id)) + L" (Join-Path $plugins $name) " +
+           PsQuote(psmanual::IsValidVersion(e.version) ? e.version : std::wstring()) + L"\r\n";
+}
+
+// C1.9.4: the add-on's group into the user's ribbon layout right away (user context, no admin):
+// the host merges it only into a profile that does not know the shared tab yet
+static void AfterInstall(const PSCatalogEntry& e, const std::wstring& pluginsDir)
+{
+    int fixed = fplayout::ApplyButtons(pluginsDir, kPSRegKey, e.zxtName);   // its group even if removed before (C1.9.7)
+    if (fixed > 0) FPLogW(L"[Store] ribbon layout: group of %s added (%d file(s))", e.zxtName.c_str(), fixed);
+}
+
+int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
+{
+    std::wstring pluginsDir = PluginsDir();
+    int check = CheckEntry(e, pluginsDir);
+    if (check != 0) return check;
+
+    std::wstring ppak;
+    int got = DownloadVerified(e, ppak);
+    if (got != 0) return got;
+
+    // ONE elevated PowerShell (see InstallBody)
+    std::wstring script = std::wstring() +
+        L"$ErrorActionPreference='Stop'\r\n" +
+        L"$src=" + PsQuote(ppak) + L"\r\n" +
+        L"$plugins=" + PsQuote(pluginsDir) + L"\r\n" +
+        L"$name=" + PsQuote(e.zxtName) + L"\r\n" +
+        L"$sha=" + PsQuote(UpperHash(e)) + L"\r\n" +
+        L"$rc=0\r\n" +
+        BinFunctions() +
+        psmanual::RegistryFunctions() +
+        InstallBody() +
+        L"if ($rc -eq 0) { " + ManualVersionLine(e) + L" }\r\n" +
         L"if ($rc -eq 0) {\r\n" + GuardSnapshot() + L"}\r\n" +
         L"exit $rc\r\n";
 
@@ -400,15 +439,66 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
     if (code == 8) FPLogW(L"[Store] package %s has no x64\\%s.zxt", e.id.c_str(), e.zxtName.c_str());
 
     DeleteFileW(ppak.c_str());
-    // C1.9.4: the add-on's group into the user's ribbon layout right away (user context, no admin):
-    // the host merges it only into a profile that does not know the shared tab yet
-    if (result == 0)
-    {
-        int fixed = fplayout::ApplyButtons(pluginsDir, kPSRegKey, e.zxtName);   // its group even if removed before (C1.9.7)
-        if (fixed > 0) FPLogW(L"[Store] ribbon layout: group of %s added (%d file(s))", e.zxtName.c_str(), fixed);
-    }
+    if (result == 0) AfterInstall(e, pluginsDir);
     FPLogW(L"[Store] install %s %s -> %d", e.id.c_str(), e.version.c_str(), result);
     return result;
+}
+
+int PSInstallPackages(const std::vector<PSCatalogEntry>& list, HWND owner, std::vector<int>* results)
+{
+    std::vector<int> rc(list.size(), 4);
+    std::wstring pluginsDir = PluginsDir();
+    std::vector<size_t> ready;                 // index into list, of the verified downloads
+    std::vector<std::wstring> ppaks(list.size());
+    for (size_t i = 0; i < list.size() && i < kPSMaxBatchInstall; ++i)
+    {
+        rc[i] = CheckEntry(list[i], pluginsDir);
+        if (rc[i] == 0) rc[i] = DownloadVerified(list[i], ppaks[i]);
+        if (rc[i] == 0) ready.push_back(i);
+    }
+    if (!ready.empty())
+    {
+        // ONE elevated PowerShell for all of them: Install-One per package, exit code = bit k set
+        // when package k (of the ready ones) failed. The body is the one of the single install.
+        std::wstring script = std::wstring() +
+            L"$ErrorActionPreference='Stop'\r\n" +
+            L"$plugins=" + PsQuote(pluginsDir) + L"\r\n" +
+            BinFunctions() +
+            psmanual::RegistryFunctions() +
+            L"function Install-One($src, $name, $sha) {\r\n" +
+            L"$rc=0\r\n" +
+            InstallBody() +
+            L"$script:one=$rc\r\n" +
+            L"}\r\n" +
+            L"$failed=0\r\n";
+        for (size_t k = 0; k < ready.size(); ++k)
+        {
+            const PSCatalogEntry& e = list[ready[k]];
+            script += L"$script:one=4; $name=" + PsQuote(e.zxtName) + L"\r\n" +
+                      L"try { Install-One " + PsQuote(ppaks[ready[k]]) + L" $name " + PsQuote(UpperHash(e)) + L" } catch { $script:one=4 }\r\n" +
+                      L"if ($script:one -eq 0) { " + ManualVersionLine(e) + L" } else { $failed = $failed -bor " + std::to_wstring(1u << k) + L" }\r\n";
+        }
+        // exit 1000 + mask: anything below 1000 (time limit, the script itself failed) = all failed
+        const DWORD all = (1u << ready.size()) - 1;
+        script += L"if ($failed -ne " + std::to_wstring(all) + L") {\r\n" + GuardSnapshot() + L"}\r\n" +
+                  L"exit (1000 + $failed)\r\n";
+        DWORD code = 1;
+        DWORD wait = (DWORD)((std::min)(ready.size(), (size_t)5) * 180000);
+        bool asked = RunElevated(script, owner, wait, &code);
+        DWORD failed = code >= 1000 && code - 1000 <= all ? code - 1000 : all;
+        for (size_t k = 0; k < ready.size(); ++k)
+        {
+            size_t i = ready[k];
+            rc[i] = !asked ? 3 : (failed & (1u << k)) ? 4 : 0;
+            DeleteFileW(ppaks[i].c_str());
+            if (rc[i] == 0) AfterInstall(list[i], pluginsDir);
+            FPLogW(L"[Store] install %s %s -> %d (batch)", list[i].id.c_str(), list[i].version.c_str(), rc[i]);
+        }
+    }
+    if (results) *results = rc;
+    bool declined = false, all = true;
+    for (size_t i = 0; i < rc.size(); ++i) { declined = declined || rc[i] == 3; all = all && rc[i] == 0; }
+    return all ? 0 : declined ? 3 : 4;
 }
 
 // Starts a PowerShell helper (user context) that must outlive this process.

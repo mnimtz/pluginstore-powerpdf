@@ -17,6 +17,7 @@
 #include "loc.h"
 #include "Resource.h"
 #include "helpwin.h"
+#include "restorenotice.h"
 #include <algorithm>
 #include <memory>
 
@@ -43,6 +44,8 @@ const UINT_PTR kAccessTimer = 5;           // allowed license mode (C1.5.0): 3 s
 const UINT WM_PS_ACCESS = WM_APP + 79;     // wParam = 1 allowed, 0 not
 const UINT_PTR kSuspendTimer = 7;          // add-ons out of service (C2.3.0): 30 s after start, then every 4 h
 const UINT WM_PS_SUSPENDED = WM_APP + 80;  // lParam = std::vector<PSSuspended>*
+const UINT_PTR kRestoreTimer = 8;          // restore notice of the update guard (C2.6.0): 8 s after start
+const UINT WM_PS_REINSTALLED = WM_APP + 81; // lParam for PSRestoreNoticeResult
 volatile LONG g_checkRunning = 0;
 
 // What the update check found (C1.7.0): every pending update as "id@version" and its display name.
@@ -309,6 +312,24 @@ LRESULT CALLBACK LinkWndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         }
         return 0;
     }
+    if (msg == WM_TIMER && wp == kRestoreTimer)
+    {
+        KillTimer(h, kRestoreTimer);
+        if (!PSRestoreNoticeWaiting()) return 0;
+        // over the Power PDF main window, never over a modal dialog of Power PDF or the store window
+        HWND main = NULL;
+        EnumWindows(FindMain, (LPARAM)&main);
+        if (!main || !IsWindowEnabled(main) || PSStoreDialogOpen()) { SetTimer(h, kRestoreTimer, 60 * 1000, NULL); return 0; }
+        PSRestoreNoticeShow(main, h, WM_PS_REINSTALLED);
+        return 0;
+    }
+    if (msg == WM_PS_REINSTALLED)
+    {
+        HWND main = NULL;
+        EnumWindows(FindMain, (LPARAM)&main);
+        PSRestoreNoticeResult(main, lp);
+        return 0;
+    }
     if (msg == WM_TIMER && wp == kStartupTimer)
     {
         // Power PDF was started by the link helper: wait until its main
@@ -364,6 +385,7 @@ void PSLinkInit()
     SetTimer(g_linkWnd, kBlockTimer, 20000, NULL);
     SetTimer(g_linkWnd, kSuspendTimer, 30000, NULL);
     SetTimer(g_linkWnd, kAccessTimer, 3000, NULL);
+    SetTimer(g_linkWnd, kRestoreTimer, 8000, NULL);   // after the license check (3 s): PSStoreAllowed is known
 }
 
 void PSUpdateCheckSoon()

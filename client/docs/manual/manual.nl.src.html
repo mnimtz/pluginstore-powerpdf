@@ -284,6 +284,8 @@
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = altijd het klassieke venster (ook mogelijk als HKCU-waarde).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = alleen bekijken: geen installeren, bijwerken of verwijderen van add-ons.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = geen zelfupdate van de store; de IT-afdeling distribueert nieuwe MSI-versies.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = na een update van Power PDF worden de store en zijn invoegtoepassingen niet automatisch teruggezet en wordt er geen back-up bewaard. Geldt ook zolang de update van Power PDF deze sleutel heeft verwijderd: de store bewaart er een kopie van.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = de back-up bewaart alleen de lijst met invoegtoepassingen, geen kopieën. Na een update van Power PDF biedt de store elke gebruiker aan ze opnieuw uit de store te installeren (één bevestiging als beheerder).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>Een of meer klantcodes, gescheiden door puntkomma's; vergrendeld in het venster.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = geen controle op updates op de achtergrond (geen stip, geen melding).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = geen eenmalige melding over nieuwe updates, 1 = melding ingeschakeld.</td></tr>
@@ -382,6 +384,9 @@
   <tr><td>De invoegtoepassing "…" is weer beschikbaar. Nu weer inschakelen?</td><td>Weer in gebruik.</td><td><b>Ja</b> en bevestiging door een beheerder.</td></tr>
   <tr><td>Klaar. Power PDF nu opnieuw starten zodat de wijziging van kracht wordt?</td><td>Uit- of ingeschakeld.</td><td>Opnieuw starten.</td></tr>
   <tr><td>De invoegtoepassing "…" kon niet worden verwijderd (fout …). Neem contact op met uw IT-afdeling.</td><td>Verwijdering mislukt.</td><td>Schakel de IT-afdeling in.</td></tr>
+  <tr><td>Na de update van Power PDF heeft de Add-on Store deze invoegtoepassingen teruggezet: …</td><td>De store en zijn invoegtoepassingen zijn na een update van Power PDF teruggezet.</td><td>Niets. Als de melding het vraagt, Power PDF opnieuw starten.</td></tr>
+  <tr><td>Deze invoegtoepassingen moeten opnieuw uit de store worden geïnstalleerd: … Nu installeren?</td><td>Beleid <code>UpgradeGuardPackages</code> = 0: alleen de lijst met invoegtoepassingen is bewaard.</td><td><b>Ja</b> en bevestiging als beheerder, daarna Power PDF opnieuw starten.</td></tr>
+  <tr><td>Deze invoegtoepassingen konden niet worden teruggezet: …</td><td>De kopie in de back-up is gewijzigd, de invoegtoepassing heeft een nieuwere Power PDF nodig, of de map Plug-Ins bevat een andere versie.</td><td>Opnieuw installeren in de Add-on Store.</td></tr>
 </table>
 <h2>Tijdens de installatie</h2>
 <table>
@@ -457,6 +462,7 @@
 <h1>19 Versiegeschiedenis</h1>
 <table>
   <tr><th>Versie</th><th>Wat is er nieuw</th></tr>
+  <tr><td>2.6.0</td><td>Power PDF-updates: de Add-on Store meldt nu één keer welke invoegtoepassingen hij heeft teruggezet. Beheerders kunnen het automatisch terugzetten uitschakelen of alleen een lijst met invoegtoepassingen bewaren; de Add-on Store biedt dan aan ze met één bevestiging opnieuw te installeren.</td></tr>
   <tr><td>2.5.0</td><td>Power PDF-updates: na een update van Power PDF zet de Add-on Store zichzelf en uw invoegtoepassingen automatisch terug, enkele seconden na de installatie en zonder nieuwe download. Een invoegtoepassing die buiten gebruik is, blijft uitgeschakeld.</td></tr>
   <tr><td>2.4.0</td><td>Klantcodes van een website: de knop op een klantpagina van de store, of de Add-on Store die met de download daarvan is geïnstalleerd, opent het storevenster met de klantcode ingevuld. U voegt hem zelf toe.</td></tr>
   <tr><td>2.3.2</td><td>Klantcodes: bij een code met veel invoegtoepassingen toont de lijst de eerste vier en "en N andere" (de hele lijst als u er met de muis naar wijst), en installaties alleen waar een limiet geldt.</td></tr>

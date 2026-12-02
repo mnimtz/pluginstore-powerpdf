@@ -284,6 +284,8 @@
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = sempre la finestra classica (possibile anche come valore HKCU).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = solo consultazione: nessuna installazione, aggiornamento o rimozione di componenti aggiuntivi.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = nessun aggiornamento automatico dello store; il reparto IT distribuisce le nuove versioni MSI.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = dopo un aggiornamento di Power PDF lo store e i suoi componenti aggiuntivi non vengono ripristinati automaticamente e non viene conservato alcun backup. Vale anche finché l'aggiornamento di Power PDF ha eliminato questa chiave: lo store ne conserva una copia.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = il backup conserva solo l'elenco dei componenti aggiuntivi, senza copie. Dopo un aggiornamento di Power PDF lo store propone a ogni utente di reinstallarli dallo store (una conferma dell'amministratore).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>Uno o più codici cliente, separati da punto e virgola; bloccati nella finestra.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = nessun controllo degli aggiornamenti in background (nessun punto, nessun avviso).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = nessun avviso unico sui nuovi aggiornamenti, 1 = avviso attivato.</td></tr>
@@ -382,6 +384,9 @@
   <tr><td>Il componente aggiuntivo "…" è di nuovo disponibile. Riattivarlo ora?</td><td>Di nuovo in servizio.</td><td><b>Sì</b> e conferma dell'amministratore.</td></tr>
   <tr><td>Fatto. Riavviare ora Power PDF perché la modifica abbia effetto?</td><td>Disattivato o riattivato.</td><td>Riavvia.</td></tr>
   <tr><td>Impossibile rimuovere il componente aggiuntivo "…" (errore …). Contatta il reparto IT.</td><td>Rimozione non riuscita.</td><td>Coinvolgi il reparto IT.</td></tr>
+  <tr><td>Dopo l'aggiornamento di Power PDF, l'Add-on Store ha ripristinato questi componenti aggiuntivi: …</td><td>Lo store e i componenti aggiuntivi sono stati ripristinati dopo un aggiornamento di Power PDF.</td><td>Niente. Se il messaggio lo indica, riavviare Power PDF.</td></tr>
+  <tr><td>Questi componenti aggiuntivi devono essere reinstallati dallo store: … Installarli ora?</td><td>Criterio <code>UpgradeGuardPackages</code> = 0: è stato conservato solo l'elenco dei componenti aggiuntivi.</td><td><b>Sì</b> e conferma dell'amministratore, poi riavviare Power PDF.</td></tr>
+  <tr><td>Impossibile ripristinare questi componenti aggiuntivi: …</td><td>La copia nel backup è stata modificata, il componente richiede un Power PDF più recente oppure la cartella Plug-Ins contiene un'altra versione.</td><td>Reinstallarli nell'Add-on Store.</td></tr>
 </table>
 <h2>Durante l’installazione</h2>
 <table>
@@ -457,6 +462,7 @@
 <h1>19 Cronologia delle versioni</h1>
 <table>
   <tr><th>Versione</th><th>Novità</th></tr>
+  <tr><td>2.6.0</td><td>Aggiornamenti di Power PDF: l'Add-on Store ora indica una volta quali componenti aggiuntivi ha ripristinato. Gli amministratori possono disattivare il ripristino automatico o conservare solo l'elenco dei componenti aggiuntivi; l'Add-on Store propone allora di reinstallarli con una sola conferma.</td></tr>
   <tr><td>2.5.0</td><td>Aggiornamenti di Power PDF: dopo un aggiornamento di Power PDF, Add-on Store ripristina automaticamente se stesso e i tuoi componenti aggiuntivi, pochi secondi dopo l'installazione e senza scaricarli di nuovo. Un componente aggiuntivo fuori servizio resta disattivato.</td></tr>
   <tr><td>2.4.0</td><td>Codici cliente da un sito web: il pulsante di una pagina cliente dello store, o l'Add-on Store installato con il suo download, apre la finestra dello store con il codice cliente già inserito. Lo aggiungi tu.</td></tr>
   <tr><td>2.3.2</td><td>Codici cliente: per un codice con molti componenti aggiuntivi l'elenco mostra i primi quattro e "e altri N" (l'elenco completo passando il mouse), e le installazioni solo dove c'è un limite.</td></tr>

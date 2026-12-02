@@ -284,6 +284,8 @@
   <tr><td><code>ClassicUI</code></td><td>DWORD</td><td>1 = immer das klassische Fenster (auch als HKCU-Wert möglich).</td></tr>
   <tr><td><code>DisableInstall</code></td><td>DWORD</td><td>1 = nur ansehen: kein Installieren, Aktualisieren oder Entfernen von Add-ons.</td></tr>
   <tr><td><code>DisableSelfUpdate</code></td><td>DWORD</td><td>1 = kein Selbst-Update des Store; die IT verteilt neue MSI-Versionen.</td></tr>
+  <tr><td><code>UpgradeGuard</code></td><td>DWORD</td><td>0 = nach einem Power PDF-Update werden der Store und seine Add-ons nicht automatisch wiederhergestellt, und es wird keine Sicherung angelegt. Gilt auch, solange das Power PDF-Update diesen Schlüssel gelöscht hat: Der Store hebt eine Kopie davon auf.</td></tr>
+  <tr><td><code>UpgradeGuardPackages</code></td><td>DWORD</td><td>0 = die Sicherung enthält nur die Liste der Add-ons, keine Kopien. Nach einem Power PDF-Update bietet der Store jedem Benutzer an, sie neu aus dem Store zu installieren (eine Administrator-Bestätigung).</td></tr>
   <tr><td><code>CustomerCode</code></td><td>REG_SZ</td><td>Ein oder mehrere Kundencodes, getrennt durch Semikolon; im Fenster gesperrt.</td></tr>
   <tr><td><code>UpdateBadge</code></td><td>DWORD</td><td>0 = keine Update-Prüfung im Hintergrund (kein Punkt, kein Hinweis).</td></tr>
   <tr><td><code>UpdateNotice</code></td><td>DWORD</td><td>0 = kein einmaliger Hinweis auf neue Updates, 1 = Hinweis an.</td></tr>
@@ -382,6 +384,9 @@
   <tr><td>Das Add-on „…“ ist wieder verfügbar. Jetzt wieder einschalten?</td><td>Wieder in Betrieb.</td><td><b>Ja</b> und Administrator-Bestätigung.</td></tr>
   <tr><td>Erledigt. Power PDF jetzt neu starten, damit die Änderung wirkt?</td><td>Ab- oder eingeschaltet.</td><td>Neu starten.</td></tr>
   <tr><td>Das Add-on „…“ konnte nicht entfernt werden (Fehler …). Bitte wenden Sie sich an Ihre IT.</td><td>Entfernen gescheitert.</td><td>IT einschalten.</td></tr>
+  <tr><td>Nach dem Power PDF-Update hat der Add-on Store diese Add-ons wiederhergestellt: …</td><td>Store und Add-ons wurden nach einem Power PDF-Update wiederhergestellt.</td><td>Nichts. Steht es in der Meldung, Power PDF neu starten.</td></tr>
+  <tr><td>Diese Add-ons müssen neu aus dem Store installiert werden: … Jetzt installieren?</td><td>Richtlinie <code>UpgradeGuardPackages</code> = 0: Nur die Liste der Add-ons wurde aufgehoben.</td><td><b>Ja</b> und Administrator-Bestätigung, danach Power PDF neu starten.</td></tr>
+  <tr><td>Diese Add-ons konnten nicht wiederhergestellt werden: …</td><td>Die Kopie in der Sicherung wurde verändert, das Add-on braucht ein neueres Power PDF, oder im Ordner Plug-Ins liegt eine andere Version.</td><td>Im Add-on Store neu installieren.</td></tr>
 </table>
 <h2>Im Setup</h2>
 <table>
@@ -457,6 +462,7 @@
 <h1>19 Versionsgeschichte</h1>
 <table>
   <tr><th>Version</th><th>Was ist neu</th></tr>
+  <tr><td>2.6.0</td><td>Power PDF-Updates: Der Add-on Store sagt Ihnen jetzt einmal, welche Add-ons er wiederhergestellt hat. Administratoren können die automatische Wiederherstellung abschalten oder nur eine Liste der Add-ons aufheben; der Add-on Store bietet dann an, sie mit einer Bestätigung neu zu installieren.</td></tr>
   <tr><td>2.5.0</td><td>Power PDF-Updates: Nach einem Update von Power PDF stellt sich der Add-on Store mit Ihren Add-ons automatisch wieder her, wenige Sekunden nach dem Setup und ohne neuen Download. Ein Add-on außer Betrieb bleibt aus.</td></tr>
   <tr><td>2.4.0</td><td>Kundencodes von einer Webseite: Der Knopf auf einer Kundenseite des Store oder der mit deren Download installierte Add-on Store öffnet das Store-Fenster mit eingetragenem Kundencode. Sie fügen ihn selbst hinzu.</td></tr>
   <tr><td>2.3.2</td><td>Kundencodes: Bei einem Code mit vielen Add-ons zeigt die Liste die ersten vier und „und N weitere“ (die ganze Liste, wenn Sie mit der Maus darauf zeigen), und Installationen nur noch dort, wo es eine Grenze gibt.</td></tr>
