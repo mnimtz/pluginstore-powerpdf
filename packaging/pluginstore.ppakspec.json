@@ -146,6 +146,6 @@
   "author": "Marcus Nimtz",
   "contactEmail": "marcus.nimtz@tungstenautomation.com",
   "elevation": {
-    "reason": "Installing, updating and removing add-ons writes to Power PDF's Plug-Ins folder in Program Files: one PowerShell step runs elevated after the UAC prompt, only when the user installs, updates or removes an add-on (the self-update starts msiexec the same way). Since 2.5.0 the same elevated step starts the installed upgrade guard (AddonStoreGuard.exe --snapshot) to back up the add-ons; the MSI registers a scheduled task that runs the guard as SYSTEM after installations, at system start and at logon."
+    "reason": "Installing, updating and removing add-ons writes to Power PDF's Plug-Ins folder in Program Files: one PowerShell step runs elevated after the UAC prompt, only when the user installs, updates or removes an add-on (the self-update starts msiexec the same way). Since 2.5.0 that step also starts the upgrade guard (AddonStoreGuard.exe --snapshot) to back up the add-ons; the MSI adds a task running the guard as SYSTEM after installations, at start and logon."
   }
 }
