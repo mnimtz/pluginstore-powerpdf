@@ -2,9 +2,13 @@
 <!--
   Add-on Store client for Tungsten Power PDF - MSI package.
 
-  Installs PluginStore.zxt plus its data folder (UILayout) into the Power PDF
-  plug-in folder. The target is not hard-coded: the App Paths entry of
-  PowerPDF.exe (or the Kofax install keys) tells us where the product lives.
+  C2.5.0: installs PluginStore.zxt plus its data folder (UILayout, help, link
+  helper) as a master copy into %ProgramFiles%\Tungsten\Add-on Store\Client,
+  and AddonStoreGuard.exe next to it, which copies the client into the Power PDF
+  plug-in folder (custom action GuardDeploy). Before C2.5.0 the MSI installed
+  straight into the Power PDF folder, which an upgrade of Power PDF empties. The
+  Power PDF folder is not hard-coded: HKLM\SOFTWARE\Kofax\PDF\V1 (or App Paths,
+  the Kofax install keys) tells us where the product lives.
   The client later updates itself by downloading the newest MSI from the store
   and running it; MajorUpgrade replaces the previous version in place.
 
@@ -198,9 +202,26 @@
       <![CDATA[Installed OR NOT PPDFPRODUCT OR NOT PPDFSHORTVER OR PPDFPRODUCT >< "Business" OR NOT (PPDFPRODUCT >< "Standard" OR PPDFPRODUCT >< "Advanced") OR PPDFSHORTVER >= "26.4"]]>
     </Condition>
 
-    <!-- Power PDF must be closed: the .zxt is locked while it runs. C1.9.13: Windows Installer's
+    <!-- Power PDF should be closed: the .zxt is locked while it runs. C1.9.13: Windows Installer's
          Restart Manager finds it and the dialog MsiRMFilesInUse (Ui.wxs) offers to close it; the
-         self-update waits until Power PDF has ended anyway. -->
+         self-update waits until Power PDF has ended anyway. C2.5.0: the copy in Plug-Ins belongs to
+         no MSI any more; a loaded PluginStore.zxt is set aside by the guard and the new one runs
+         from the next start of Power PDF. -->
+
+    <!-- C2.5.0, update guard: deferred, as SYSTEM, from the installed AddonStoreGuard.exe (no
+         argument but the command, every path from HKLM\SOFTWARE\Kofax\PDF\V1 and its own folder).
+         GuardDeploy on install, upgrade and repair: the client into the current Power PDF, after a
+         change of Power PDF also the add-ons from the backup, then a fresh backup. A failure stops
+         the setup (the store would not be in Power PDF). GuardRemove on uninstall only, never when a
+         newer version replaces this one (UPGRADINGPRODUCTCODE): the backup must survive the upgrade. -->
+    <CustomAction Id="GuardDeploy" FileKey="filGuard" ExeCommand="--deploy"
+                  Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="GuardRemove" FileKey="filGuard" ExeCommand="--remove"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="GuardRemove" Before="RemoveFiles"><![CDATA[REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE]]></Custom>
+      <Custom Action="GuardDeploy" Before="InstallFinalize"><![CDATA[NOT REMOVE~="ALL"]]></Custom>
+    </InstallExecuteSequence>
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="WindowsFolder" />
@@ -212,204 +233,216 @@
         <RegistryValue Root="HKLM" Key="SOFTWARE\Kofax\PDF\Tungsten Power PDF\PluginStore"
                        Name="FreshInstall" Type="string" Value="[ProductCode] [Date] [Time]" KeyPath="yes" />
       </Component>
-      <Directory Id="POWERPDFBIN">
-        <Directory Id="PLUGINSDIR" Name="Plug-Ins">
-
-          <Component Id="cmpPlugin" Guid="{8C6DE33D-D93A-44BB-A8B6-4A229CA8F685}" Win64="yes">
-            <File Id="filZxt"
-                  Source="$(var.ProjectDir)\Release\PluginStore.zxt"
-                  Name="PluginStore.zxt"
-                  KeyPath="yes" />
-          </Component>
-
-          <Directory Id="PSDIR" Name="PluginStore">
-            <!-- addonstore:// links from the store website ("Install in Power PDF").
-                 The helper only hands a validated package id to the client. -->
-            <Component Id="cmpLink" Guid="{5D7A3E19-2C64-4B8F-9E31-7F0C6A2B8D45}" Win64="yes">
-              <File Id="filLink"
-                    Source="$(var.ProjectDir)\link\Release\AddonStoreLink.exe"
-                    Name="AddonStoreLink.exe" KeyPath="yes" />
-              <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\addonstore">
-                <RegistryValue Type="string" Value="URL:Add-on Store" />
-                <RegistryValue Name="URL Protocol" Type="string" Value="" />
-                <RegistryKey Key="DefaultIcon">
-                  <RegistryValue Type="string" Value="&quot;[#filLink]&quot;,0" />
-                </RegistryKey>
-                <RegistryKey Key="shell\open\command">
-                  <RegistryValue Type="string" Value="&quot;[#filLink]&quot; &quot;%1&quot;" />
-                </RegistryKey>
-              </RegistryKey>
+      <!-- C2.5.0: the client's files live in Program Files\Tungsten\Add-on Store (master copy), never in the
+           Power PDF folder: an upgrade of Power PDF empties that folder (2025.3 -> 2026.4). AddonStoreGuard.exe
+           copies the client into the current Power PDF (custom action GuardDeploy) and keeps a backup of the
+           add-ons next to it (docs/concepts/powerpdf-upgrade-schutz.md). -->
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="TUNGSTENDIR" Name="Tungsten">
+          <Directory Id="ADDONSTOREDIR" Name="Add-on Store">
+            <Component Id="cmpGuard" Guid="{5D2A8FC8-FB23-4956-B026-86F4E2EACFFD}" Win64="yes">
+              <File Id="filGuard" Source="$(var.ProjectDir)\guard\Release\AddonStoreGuard.exe"
+                    Name="AddonStoreGuard.exe" KeyPath="yes" />
             </Component>
-            <!-- C2.4.0: the MSI keeps its own path (OriginalDatabase). Downloaded from a customer page as
-                 AddonStore-Code-FINANCE.msi, the client offers that code word once per user (filled in, never added
-                 without the user). Any other file name offers nothing. -->
-            <Component Id="cmpInstallSource" Guid="{8A00414D-99EF-4ECB-BA60-F50280F94FAB}" Win64="yes">
-              <RegistryValue Root="HKLM" Key="SOFTWARE\Kofax\PDF\Tungsten Power PDF\PluginStore" Name="InstallSource"
-                             Type="string" Value="[OriginalDatabase]" KeyPath="yes" />
-            </Component>
-            <!-- C2.1.0: the client's own help for the central help (client\docs\help, built by docs\manual\build_help.py) -->
-            <Directory Id="PSDOCSDIR" Name="docs">
-              <Directory Id="HELPDIR" Name="help">
-                <Component Id="cmpHelp_help_json" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E01}" Win64="yes">
-                  <File Id="filHelp_help_json" Source="$(var.ProjectDir)\docs\help\help.json" Name="help.json" KeyPath="yes" />
-                </Component>
-                <Component Id="cmpHelp_en_html" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E02}" Win64="yes">
-                  <File Id="filHelp_en_html" Source="$(var.ProjectDir)\docs\help\en.html" Name="en.html" KeyPath="yes" />
-                </Component>
-                <Component Id="cmpHelp_de_html" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E03}" Win64="yes">
-                  <File Id="filHelp_de_html" Source="$(var.ProjectDir)\docs\help\de.html" Name="de.html" KeyPath="yes" />
-                </Component>
-                <Component Id="cmpHelp_fr_html" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E04}" Win64="yes">
-                  <File Id="filHelp_fr_html" Source="$(var.ProjectDir)\docs\help\fr.html" Name="fr.html" KeyPath="yes" />
-                </Component>
-                <Component Id="cmpHelp_it_html" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E05}" Win64="yes">
-                  <File Id="filHelp_it_html" Source="$(var.ProjectDir)\docs\help\it.html" Name="it.html" KeyPath="yes" />
-                </Component>
-                <Component Id="cmpHelp_es_html" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E06}" Win64="yes">
-                  <File Id="filHelp_es_html" Source="$(var.ProjectDir)\docs\help\es.html" Name="es.html" KeyPath="yes" />
-                </Component>
-                <Component Id="cmpHelp_nl_html" Guid="{4E0C2B7A-8D13-4C61-9B6E-2F5A7C1D9E07}" Win64="yes">
-                  <File Id="filHelp_nl_html" Source="$(var.ProjectDir)\docs\help\nl.html" Name="nl.html" KeyPath="yes" />
-                </Component>
-              </Directory>
-            </Directory>
-            <Directory Id="UILAYOUTDIR" Name="UILayout">
-              <Component Id="cmpLayout" Guid="{9DF9BE9A-7052-4545-BF1A-AF1ADDD56166}" Win64="yes">
-                <File Id="filNameAndTitle"
-                      Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\NameAndTitle.xml"
-                      Name="NameAndTitle.xml" KeyPath="yes" />
+            <Directory Id="CLIENTDIR" Name="Client">
+
+              <Component Id="cmpPlugin" Guid="{91ACFCD0-C4C9-4EE7-A777-F144199CFB2E}" Win64="yes">
+                <File Id="filZxt"
+                      Source="$(var.ProjectDir)\Release\PluginStore.zxt"
+                      Name="PluginStore.zxt"
+                      KeyPath="yes" />
               </Component>
-              <Component Id="cmpPublish" Guid="{6CD82DEA-DC16-44F0-8CDE-A3261D17BD18}" Win64="yes">
-                <File Id="filPublishMode"
-                      Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\Publish Mode.xml"
-                      Name="Publish Mode.xml" KeyPath="yes" />
-              </Component>
-              <Directory Id="LANGENU" Name="ENU">
-                <Component Id="cmpENU" Guid="{2CC75583-EE6D-45A5-AF82-71A2D749B488}" Win64="yes">
-                  <File Id="filENU" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ENU\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
+
+              <Directory Id="PSDIR" Name="PluginStore">
+                <!-- addonstore:// links from the store website ("Install in Power PDF").
+                     The helper only hands a validated package id to the client. -->
+                <Component Id="cmpLink" Guid="{4C0043D0-5C59-4235-AA06-39570C14BFAC}" Win64="yes">
+                  <File Id="filLink"
+                        Source="$(var.ProjectDir)\link\Release\AddonStoreLink.exe"
+                        Name="AddonStoreLink.exe" KeyPath="yes" />
+                  <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\addonstore">
+                    <RegistryValue Type="string" Value="URL:Add-on Store" />
+                    <RegistryValue Name="URL Protocol" Type="string" Value="" />
+                    <RegistryKey Key="DefaultIcon">
+                      <RegistryValue Type="string" Value="&quot;[#filLink]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open\command">
+                      <RegistryValue Type="string" Value="&quot;[#filLink]&quot; &quot;%1&quot;" />
+                    </RegistryKey>
+                  </RegistryKey>
                 </Component>
-              </Directory>
-              <Directory Id="LANGFRA" Name="FRA">
-                <Component Id="cmpFRA" Guid="{020B06C9-9118-4B30-9F15-C94F227FE590}" Win64="yes">
-                  <File Id="filFRA" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\FRA\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
+                <!-- C2.4.0: the MSI keeps its own path (OriginalDatabase). Downloaded from a customer page as
+                     AddonStore-Code-FINANCE.msi, the client offers that code word once per user (filled in, never added
+                     without the user). Any other file name offers nothing. -->
+                <Component Id="cmpInstallSource" Guid="{8A00414D-99EF-4ECB-BA60-F50280F94FAB}" Win64="yes">
+                  <RegistryValue Root="HKLM" Key="SOFTWARE\Kofax\PDF\Tungsten Power PDF\PluginStore" Name="InstallSource"
+                                 Type="string" Value="[OriginalDatabase]" KeyPath="yes" />
                 </Component>
-              </Directory>
-              <Directory Id="LANGITA" Name="ITA">
-                <Component Id="cmpITA" Guid="{AAF62DA1-6D1B-406F-97F9-F8CED2AE33C0}" Win64="yes">
-                  <File Id="filITA" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ITA\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGESP" Name="ESP">
-                <Component Id="cmpESP" Guid="{5B754679-AC42-4110-83A4-367D02CECE13}" Win64="yes">
-                  <File Id="filESP" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ESP\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGNLD" Name="NLD">
-                <Component Id="cmpNLD" Guid="{B611F6B6-81BB-4B6E-B2F3-FECA8096B0B4}" Win64="yes">
-                  <File Id="filNLD" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\NLD\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGPTB" Name="PTB">
-                <Component Id="cmpPTB" Guid="{2ED0FC10-941F-49DF-B1A5-5E6E50FC47EC}" Win64="yes">
-                  <File Id="filPTB" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\PTB\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGDAN" Name="DAN">
-                <Component Id="cmpDAN" Guid="{DA4045A3-7699-4DAD-8451-633825654E55}" Win64="yes">
-                  <File Id="filDAN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\DAN\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGFIN" Name="FIN">
-                <Component Id="cmpFIN" Guid="{802D81D9-2E50-4090-99FF-2961C174737A}" Win64="yes">
-                  <File Id="filFIN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\FIN\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGNOR" Name="NOR">
-                <Component Id="cmpNOR" Guid="{67DA0855-AFAE-4D8B-ABAD-28185E4927FF}" Win64="yes">
-                  <File Id="filNOR" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\NOR\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGSVE" Name="SVE">
-                <Component Id="cmpSVE" Guid="{B74EF5FF-51A2-4E76-860C-47BF7173F990}" Win64="yes">
-                  <File Id="filSVE" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\SVE\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGPLK" Name="PLK">
-                <Component Id="cmpPLK" Guid="{72D0EFBB-0A6A-47A7-9C34-389400C2B4C0}" Win64="yes">
-                  <File Id="filPLK" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\PLK\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGCSY" Name="CSY">
-                <Component Id="cmpCSY" Guid="{26F367AB-8CE1-4D91-8E74-EBE2A458E5C6}" Win64="yes">
-                  <File Id="filCSY" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\CSY\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGHUN" Name="HUN">
-                <Component Id="cmpHUN" Guid="{AD974606-348E-4E63-9471-60B958F31E02}" Win64="yes">
-                  <File Id="filHUN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\HUN\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGRUS" Name="RUS">
-                <Component Id="cmpRUS" Guid="{20621EFE-16DE-42EE-A558-8F6A15C11796}" Win64="yes">
-                  <File Id="filRUS" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\RUS\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <!-- the five further Power PDF languages (C1.3.0) -->
-              <Directory Id="LANGCHS" Name="CHS">
-                <Component Id="cmpCHS" Guid="{7F1B98EF-CF03-41F3-97AE-EE43E625C1E6}" Win64="yes">
-                  <File Id="filCHS" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\CHS\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGCHT" Name="CHT">
-                <Component Id="cmpCHT" Guid="{6D9790B4-809C-451D-B638-FA2A12AD3BB5}" Win64="yes">
-                  <File Id="filCHT" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\CHT\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGJPN" Name="JPN">
-                <Component Id="cmpJPN" Guid="{18A7F11E-877C-4796-84DE-3717EAD0C6D3}" Win64="yes">
-                  <File Id="filJPN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\JPN\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGKOR" Name="KOR">
-                <Component Id="cmpKOR" Guid="{CE520AC3-4F2F-4A96-857B-5887839463C2}" Win64="yes">
-                  <File Id="filKOR" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\KOR\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGARA" Name="ARA">
-                <Component Id="cmpARA" Guid="{BA973546-C11E-452A-8A1D-A8F8FCAD5885}" Win64="yes">
-                  <File Id="filARA" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ARA\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGTRK" Name="TRK">
-                <Component Id="cmpTRK" Guid="{5DCAE91D-27FB-4BE4-84DC-D9CEC181C231}" Win64="yes">
-                  <File Id="filTRK" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\TRK\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
-              </Directory>
-              <Directory Id="LANGDEU" Name="DEU">
-                <Component Id="cmpDeu" Guid="{0CDC1E08-BD11-411D-97C3-37D9E0339E9A}" Win64="yes">
-                  <File Id="filDeu" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\DEU\NameAndTitle.xml"
-                        Name="NameAndTitle.xml" KeyPath="yes" />
-                </Component>
+                <!-- C2.1.0: the client's own help for the central help (client\docs\help, built by docs\manual\build_help.py) -->
+                <Directory Id="PSDOCSDIR" Name="docs">
+                  <Directory Id="HELPDIR" Name="help">
+                    <Component Id="cmpHelp_help_json" Guid="{3B64633B-67DD-44D1-81EA-0EF17C4B212B}" Win64="yes">
+                      <File Id="filHelp_help_json" Source="$(var.ProjectDir)\docs\help\help.json" Name="help.json" KeyPath="yes" />
+                    </Component>
+                    <Component Id="cmpHelp_en_html" Guid="{6EF8F43D-5251-41E4-BB8C-9247AA5302DF}" Win64="yes">
+                      <File Id="filHelp_en_html" Source="$(var.ProjectDir)\docs\help\en.html" Name="en.html" KeyPath="yes" />
+                    </Component>
+                    <Component Id="cmpHelp_de_html" Guid="{05507C48-A103-4F5B-84E4-0AA3C5A22B0D}" Win64="yes">
+                      <File Id="filHelp_de_html" Source="$(var.ProjectDir)\docs\help\de.html" Name="de.html" KeyPath="yes" />
+                    </Component>
+                    <Component Id="cmpHelp_fr_html" Guid="{FB8A66A8-3854-4D7F-95FB-B14E2BBFBFD9}" Win64="yes">
+                      <File Id="filHelp_fr_html" Source="$(var.ProjectDir)\docs\help\fr.html" Name="fr.html" KeyPath="yes" />
+                    </Component>
+                    <Component Id="cmpHelp_it_html" Guid="{6DF1BA3A-3173-4399-8D77-3F43A6B3F03B}" Win64="yes">
+                      <File Id="filHelp_it_html" Source="$(var.ProjectDir)\docs\help\it.html" Name="it.html" KeyPath="yes" />
+                    </Component>
+                    <Component Id="cmpHelp_es_html" Guid="{E7B67A3E-87D8-43EA-9A0E-C11773DEF4E6}" Win64="yes">
+                      <File Id="filHelp_es_html" Source="$(var.ProjectDir)\docs\help\es.html" Name="es.html" KeyPath="yes" />
+                    </Component>
+                    <Component Id="cmpHelp_nl_html" Guid="{476222B3-29B0-4368-BDAB-AF32BE378C78}" Win64="yes">
+                      <File Id="filHelp_nl_html" Source="$(var.ProjectDir)\docs\help\nl.html" Name="nl.html" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                </Directory>
+                <Directory Id="UILAYOUTDIR" Name="UILayout">
+                  <Component Id="cmpLayout" Guid="{DAC8D3FC-6091-4143-BB65-29C7D1C2F425}" Win64="yes">
+                    <File Id="filNameAndTitle"
+                          Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\NameAndTitle.xml"
+                          Name="NameAndTitle.xml" KeyPath="yes" />
+                  </Component>
+                  <Component Id="cmpPublish" Guid="{DFA690DD-5852-40CE-8C6E-1023AEBE98A3}" Win64="yes">
+                    <File Id="filPublishMode"
+                          Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\Publish Mode.xml"
+                          Name="Publish Mode.xml" KeyPath="yes" />
+                  </Component>
+                  <Directory Id="LANGENU" Name="ENU">
+                    <Component Id="cmpENU" Guid="{39D7CCC4-6D1A-4C1C-B95A-437DF322BB62}" Win64="yes">
+                      <File Id="filENU" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ENU\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGFRA" Name="FRA">
+                    <Component Id="cmpFRA" Guid="{6D50D54E-2C82-46A2-BACF-B1A5FD473CDA}" Win64="yes">
+                      <File Id="filFRA" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\FRA\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGITA" Name="ITA">
+                    <Component Id="cmpITA" Guid="{77F0EE4E-AFCA-41AA-965B-ECA0BFE8EBCC}" Win64="yes">
+                      <File Id="filITA" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ITA\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGESP" Name="ESP">
+                    <Component Id="cmpESP" Guid="{CFD4100B-05F1-4C7E-963E-555865F04308}" Win64="yes">
+                      <File Id="filESP" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ESP\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGNLD" Name="NLD">
+                    <Component Id="cmpNLD" Guid="{2AFEA3AD-BD7F-4FED-BEC8-6B521A7F6763}" Win64="yes">
+                      <File Id="filNLD" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\NLD\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGPTB" Name="PTB">
+                    <Component Id="cmpPTB" Guid="{A800C979-C21D-4F75-9A7A-9BAB51177E62}" Win64="yes">
+                      <File Id="filPTB" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\PTB\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGDAN" Name="DAN">
+                    <Component Id="cmpDAN" Guid="{7E711B5A-43A1-49BA-BF44-C0B17146C360}" Win64="yes">
+                      <File Id="filDAN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\DAN\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGFIN" Name="FIN">
+                    <Component Id="cmpFIN" Guid="{0A23B970-1715-407D-825A-D05C64BFC4D9}" Win64="yes">
+                      <File Id="filFIN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\FIN\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGNOR" Name="NOR">
+                    <Component Id="cmpNOR" Guid="{07E172ED-3154-4267-8710-5C9AC51E3B45}" Win64="yes">
+                      <File Id="filNOR" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\NOR\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGSVE" Name="SVE">
+                    <Component Id="cmpSVE" Guid="{17904CBD-7472-4F30-B689-85EB4BAD2E60}" Win64="yes">
+                      <File Id="filSVE" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\SVE\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGPLK" Name="PLK">
+                    <Component Id="cmpPLK" Guid="{F22F6752-9769-44FF-B183-51D710882F2E}" Win64="yes">
+                      <File Id="filPLK" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\PLK\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGCSY" Name="CSY">
+                    <Component Id="cmpCSY" Guid="{C6CEBA11-3BF3-4DDE-BED7-FB487B8B3979}" Win64="yes">
+                      <File Id="filCSY" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\CSY\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGHUN" Name="HUN">
+                    <Component Id="cmpHUN" Guid="{7C513DCD-EE90-4B34-BDFF-E43BCC8BAC29}" Win64="yes">
+                      <File Id="filHUN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\HUN\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGRUS" Name="RUS">
+                    <Component Id="cmpRUS" Guid="{E20B8C25-3A3F-425D-ACDF-6E8E2D94C865}" Win64="yes">
+                      <File Id="filRUS" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\RUS\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <!-- the five further Power PDF languages (C1.3.0) -->
+                  <Directory Id="LANGCHS" Name="CHS">
+                    <Component Id="cmpCHS" Guid="{7CFBAAA8-9BB0-4059-AAF9-09991E4B4683}" Win64="yes">
+                      <File Id="filCHS" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\CHS\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGCHT" Name="CHT">
+                    <Component Id="cmpCHT" Guid="{C61DD61A-4CF7-4F47-8AAF-241EC2DD3B43}" Win64="yes">
+                      <File Id="filCHT" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\CHT\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGJPN" Name="JPN">
+                    <Component Id="cmpJPN" Guid="{3252DC53-DA74-4B43-BE09-CEB0E1E53DE0}" Win64="yes">
+                      <File Id="filJPN" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\JPN\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGKOR" Name="KOR">
+                    <Component Id="cmpKOR" Guid="{469FA92C-BD26-4A9F-8ED4-CE38B8A57072}" Win64="yes">
+                      <File Id="filKOR" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\KOR\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGARA" Name="ARA">
+                    <Component Id="cmpARA" Guid="{13561CA8-F8E7-473D-A5F6-FADECD96AF0B}" Win64="yes">
+                      <File Id="filARA" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\ARA\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGTRK" Name="TRK">
+                    <Component Id="cmpTRK" Guid="{0B8C7FB1-4504-4700-90E7-B59A16F0A6F5}" Win64="yes">
+                      <File Id="filTRK" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\TRK\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                  <Directory Id="LANGDEU" Name="DEU">
+                    <Component Id="cmpDeu" Guid="{3547496D-150D-4A5B-A67D-267A4C212857}" Win64="yes">
+                      <File Id="filDeu" Source="$(var.ProjectDir)\Plug-ins\PluginStore\UILayout\DEU\NameAndTitle.xml"
+                            Name="NameAndTitle.xml" KeyPath="yes" />
+                    </Component>
+                  </Directory>
+                </Directory>
               </Directory>
             </Directory>
           </Directory>
@@ -419,6 +452,7 @@
 
     <Feature Id="Core" Title="Add-on Store" Level="1" Absent="disallow">
       <ComponentRef Id="cmpPlugin" />
+      <ComponentRef Id="cmpGuard" />
       <ComponentRef Id="cmpFreshInstall" />
       <ComponentRef Id="cmpLink" />
       <ComponentRef Id="cmpInstallSource" />

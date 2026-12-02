@@ -16,6 +16,7 @@ Konfiguration schreibt er eine Infozeile und lässt alle Dateien unverändert.
 |---|---|---|---|
 | 1 | `client\Release\PluginStore.zxt` | `client\build.cmd` | Plug-in-DLL (PE-Datei, die Endung spielt für Authenticode keine Rolle); muss signiert sein, bevor die MSI sie einpackt |
 | 2 | `client\link\Release\AddonStoreLink.exe` | `client\build.cmd` | Link-Helfer für `addonstore://`; ebenfalls vor der MSI |
+| 2a | `client\guard\Release\AddonStoreGuard.exe` | `client\build.cmd` | Update-Wächter (seit 2.5.0), läuft als SYSTEM aus der MSI und der geplanten Aufgabe; ebenfalls vor der MSI, `build_msi.py` prüft die Signatur |
 | 3 | `client\installer\Release\PluginStore-<version>.msi` | `client\installer\build_msi.py`, ganz am Ende | erst nach dem Einbetten der 20 Sprach-Transforms und dem Schreiben der Summary-Information, denn jede spätere Änderung an der MSI zerstört die Signatur; danach entsteht die Kopie `PluginStore.msi` (gleiche Bytes, also ebenfalls signiert) |
 
 Weitere EXE- oder DLL-Dateien gibt es nicht: Der WebView2-Loader ist statisch in die `.zxt` gelinkt,
@@ -214,6 +215,7 @@ Von Hand:
 ```bat
 signtool verify /pa /v client\Release\PluginStore.zxt
 signtool verify /pa /v client\link\Release\AddonStoreLink.exe
+signtool verify /pa /v client\guard\Release\AddonStoreGuard.exe
 signtool verify /pa /v client\installer\Release\PluginStore.msi
 ```
 

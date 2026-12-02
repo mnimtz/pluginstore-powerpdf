@@ -49,7 +49,10 @@ def main():
     if not os.path.exists(os.path.join(PROJ, 'Release', 'PluginStore.zxt')):
         raise SystemExit('Plug-in not built - run build.cmd first.')
     # with signing configured, the MSI may only pack binaries that build.cmd has signed
-    sign('check', os.path.join(PROJ, 'Release', 'PluginStore.zxt'), os.path.join(PROJ, 'link', 'Release', 'AddonStoreLink.exe'))
+    guard = os.path.join(PROJ, 'guard', 'Release', 'AddonStoreGuard.exe')
+    if not os.path.exists(guard):
+        raise SystemExit('Update guard not built - run build.cmd first.')
+    sign('check', os.path.join(PROJ, 'Release', 'PluginStore.zxt'), os.path.join(PROJ, 'link', 'Release', 'AddonStoreLink.exe'), guard)
     version = subprocess.run([sys.executable, os.path.join(HERE, 'get_version.py')], capture_output=True, text=True).stdout.strip()
     if not version:
         raise SystemExit('Version not found - check common\\version.h.')

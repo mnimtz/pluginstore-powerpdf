@@ -1,0 +1,31 @@
+// Version of the update guard (C2.5.0). It has its own version: bump it whenever
+// AddonStoreGuard.cpp or guardcore.h changes.
+#include <winres.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Tungsten Automation"
+            VALUE "FileDescription", "Add-on Store update guard"
+            VALUE "FileVersion", "1.0.0"
+            VALUE "InternalName", "AddonStoreGuard"
+            VALUE "OriginalFilename", "AddonStoreGuard.exe"
+            VALUE "ProductName", "Add-on Store for Tungsten Power PDF"
+            VALUE "ProductVersion", "1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -12,11 +12,14 @@ python "%~dp0third_party\tpui\tools\inline.py" "%~dp0ui\help.src.html" "%~dp0ui\
 set RC1=%ERRORLEVEL%
 "%MSB%" /nologo /v:m /p:Configuration=Release /p:Platform=x64 "%~dp0link\AddonStoreLink.vcxproj"
 set RC2=%ERRORLEVEL%
-set /a MSB_RC=RC1+RC2
+rem C2.5.0: the update guard (guard\AddonStoreGuard.exe), installed next to the master copy of the client
+"%MSB%" /nologo /v:m /p:Configuration=Release /p:Platform=x64 "%~dp0guard\AddonStoreGuard.vcxproj"
+set RC3=%ERRORLEVEL%
+set /a MSB_RC=RC1+RC2+RC3
 if not "%MSB_RC%"=="0" ( echo MSB_EXIT=%MSB_RC% & exit /b %MSB_RC% )
 rem Optional Authenticode signing (docs\code-signing.md): off unless a signing configuration exists
-rem outside the repository; then it signs both binaries BEFORE the MSI packs them, and fails loudly.
-python "%~dp0signing\sign.py" "%~dp0Release\PluginStore.zxt" "%~dp0link\Release\AddonStoreLink.exe"
+rem outside the repository; then it signs the three binaries BEFORE the MSI packs them, and fails loudly.
+python "%~dp0signing\sign.py" "%~dp0Release\PluginStore.zxt" "%~dp0link\Release\AddonStoreLink.exe" "%~dp0guard\Release\AddonStoreGuard.exe"
 if errorlevel 1 ( echo SIGN_EXIT=1 & echo MSB_EXIT=1 & exit /b 1 )
 echo MSB_EXIT=%MSB_RC%
 exit /b %MSB_RC%

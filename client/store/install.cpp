@@ -222,6 +222,17 @@ static std::wstring StageCreate()
         L"  [System.IO.Directory]::CreateDirectory($stage,$acl) | Out-Null\r\n";
 }
 
+// C2.5.0: the last line of every elevated step that changes Plug-Ins: the update guard refreshes
+// its backup of the add-ons (docs/concepts/powerpdf-upgrade-schutz.md). Fixed path in Program
+// Files (admin-only), the only argument is the command. Not waited for: a first backup can copy
+// for a while, and the step's own time limit and exit code stay as they were. Never fails the step.
+static std::wstring GuardSnapshot()
+{
+    return std::wstring() +
+        L"try { $g=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Tungsten\\Add-on Store\\AddonStoreGuard.exe'\r\n" +
+        L"  if (Test-Path -LiteralPath $g -PathType Leaf) { Start-Process -FilePath $g -ArgumentList '--snapshot' -WindowStyle Hidden } } catch {}\r\n";
+}
+
 // "-NoProfile ... -EncodedCommand <base64 of the UTF-16LE script>"
 static std::wstring EncodedArgs(const std::wstring& script)
 {
@@ -377,6 +388,7 @@ int PSInstallPackage(const PSCatalogEntry& e, HWND owner)
         // C2.0.1: an add-on installed manually keeps its "Apps and features" entry; show the new version there
         L"if ($rc -eq 0) { Set-ManualVersion " + PsQuote(psmanual::SafeId(e.id)) + L" (Join-Path $plugins $name) " +
             PsQuote(psmanual::IsValidVersion(e.version) ? e.version : std::wstring()) + L" }\r\n" +
+        L"if ($rc -eq 0) {\r\n" + GuardSnapshot() + L"}\r\n" +
         L"exit $rc\r\n";
 
     int result;
@@ -726,6 +738,7 @@ int PSUninstallPackages(const std::vector<std::wstring>& zxtNames, HWND owner, s
         L"  } catch { $failed = $failed -bor (1 -shl $i) }\r\n" +
         L"  $i++\r\n" +
         L"}\r\n" +
+        GuardSnapshot() +
         L"exit ($failed -shl 1)\r\n";
 
     int result;
@@ -820,6 +833,7 @@ int PSSetAddonsSuspended(const std::vector<std::pair<std::wstring, bool>>& chang
         L"    }\r\n" +
         L"  } catch { $failed = $failed -bor (1 -shl $i) }\r\n" +
         L"}\r\n" +
+        GuardSnapshot() +
         L"exit ($failed -shl 1)\r\n";
     DWORD code = 1;
     int result;
