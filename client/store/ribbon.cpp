@@ -28,6 +28,7 @@ static DUText MakeDUText(const std::wstring& s)
 // Hidden when the store admins do not allow this Power PDF's license mode (C1.5.0).
 static DCCB1 DUBool DCCB2 IsStoreVisible(void* /*data*/)
 {
+    AFX_MANAGE_MODULE_STATE;
     return PSStoreAllowed() ? true : false;
 }
 
@@ -67,24 +68,21 @@ static void OpenStoreView(const std::wstring& view)
     PSUpdateCheckSoon();   // an install or update may have cleared the badge
 }
 
-static DCCB1 void DCCB2 OnOpenStore(void* /*data*/) { OpenStoreView(std::wstring()); }
+static DCCB1 void DCCB2 OnOpenStore(void* /*data*/) { AFX_MANAGE_MODULE_STATE; OpenStoreView(std::wstring()); }
 // "Updates available" (C1.9.0): the store window in its updates view
-static DCCB1 void DCCB2 OnOpenUpdates(void* /*data*/) { OpenStoreView(kPSUpdatesView); }
+static DCCB1 void DCCB2 OnOpenUpdates(void* /*data*/) { AFX_MANAGE_MODULE_STATE; OpenStoreView(kPSUpdatesView); }
 
 // Amber dot on a button's icon and a tooltip with the number of updates; count 0 restores the plain button.
 static void SetBadge(RVToolButton b, int count, UINT tipNone, UINT tipSome)
 {
     if (!b) return;
+    // The tooltip is built before DURING: the SDK's longjmp would skip a std::wstring's destructor.
+    const std::wstring tip = count ? FPLocFormat(tipSome, { std::to_wstring(count) }) : FPLoc(tipNone);
     DURING
         DVIcon big = RVToolGetIconFromBitmap(gHINSTANCE, MAKEINTRESOURCEW(count ? IDB_STORE_UPD : IDB_STORE));
         if (big) RVToolButtonSetIcon(b, big, true);
         DVIcon sm = RVToolGetIconFromBitmap(gHINSTANCE, MAKEINTRESOURCEW(count ? IDB_STORE16_UPD : IDB_STORE16));
         if (sm) RVToolButtonSetIcon(b, sm, false);
-        std::wstring tip = FPLoc(tipNone);
-        if (count)
-        {
-            tip = FPLocFormat(tipSome, { std::to_wstring(count) });
-        }
         DUText h = MakeDUText(tip);
         RVToolButtonSetHelpText(b, h); DUTextDestroy(h);
     HANDLER END_HANDLER
@@ -107,6 +105,19 @@ void PSRibbonSetUpdateBadge(int count)
 void PSRibbonOpenStore() { OnOpenStore(NULL); }
 void PSRibbonOpenUpdates() { OnOpenUpdates(NULL); }
 
+// C2.6.2: the button can be found in Power PDF's "Find a Tool" box by its (localized) label. The SDK only says
+// "Adds a search tool"; without this call the box lists nothing for our labels (Power PDF 2026.4).
+// Short labels such as "Help" or "Updates" get the store's name in front, so they are not mistaken for Power PDF's own.
+static void AddToToolSearch(RVToolButton b, UINT label, bool withStoreName)
+{
+    if (!b) return;
+    std::wstring text = FPLoc(label);
+    if (withStoreName) text = FPLoc(IDS_PS_GROUP) + L" " + text;
+    DUText t = MakeDUText(text);
+    RVSearchToolAdd(b, t);
+    DUTextDestroy(t);
+}
+
 // One button of the Help tab group (C1.9.0); the callback types come from the SDK's own declarations.
 template <class Run, class Visible>
 static RVToolButton AddHelpButton(RVToolButton group, const char* atom, UINT label, UINT tip, UINT icon, UINT icon16, Run run, Visible visible)
@@ -123,6 +134,7 @@ static RVToolButton AddHelpButton(RVToolButton group, const char* atom, UINT lab
     if (big) RVToolButtonSetIcon(b, big, true);
     DVIcon sm = RVToolGetIconFromBitmap(gHINSTANCE, MAKEINTRESOURCEW(icon16));
     if (sm) RVToolButtonSetIcon(b, sm, false);
+    AddToToolSearch(b, label, true);
     RVToolGroupButtonAddButton(group, b, false, NULL);
     return b;
 }
@@ -186,6 +198,7 @@ void PSRegisterUI(RVToolBar bar)
     if (big) RVToolButtonSetIcon(b, big, true);
     DVIcon sm = RVToolGetIconFromBitmap(gHINSTANCE, MAKEINTRESOURCEW(IDB_STORE16));
     if (sm) RVToolButtonSetIcon(b, sm, false);
+    AddToToolSearch(b, IDS_PS_BTN_OPEN, false);
     RVToolGroupButtonAddButton(group, b, false, NULL);
     g_openBtn = b;
 }
@@ -227,5 +240,6 @@ void PSRegisterHelpCenterUI(RVToolBar shared)
     if (big) RVToolButtonSetIcon(b, big, true);
     DVIcon sm = RVToolGetIconFromBitmap(gHINSTANCE, MAKEINTRESOURCEW(IDB_HELP16));
     if (sm) RVToolButtonSetIcon(b, sm, false);
+    AddToToolSearch(b, IDS_PSW_HELP, true);
     RVToolGroupButtonAddButton(group, b, false, NULL);
 }

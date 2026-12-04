@@ -1015,6 +1015,12 @@ tag is left alone; test `client/tests/layout_dedup_test.cpp`). The store
 window's footer shows the client version ("Add-on Store 2.6.1"), which was
 visible nowhere before.
 
+**Find a Tool and SDK hygiene (client 2.6.2, Dec 4, 2026):** found with the plugin-checker skill of the
+development team. The buttons "Add-on Store", "Updates" (Help tab) and the add-on help are registered with
+`RVSearchToolAdd`, so Power PDF's search box at the top right lists them; short labels get the store name
+in front ("Add-on Store Updates"). `std::wstring` locals moved out of `DURING` blocks (the SDK's longjmp
+skips their destructors), and `AFX_MANAGE_MODULE_STATE` is the first statement of every host callback.
+
 **Available updates (client 1.9.0):**
 - The Help tab group is now `AddonStore::Help` (new atoms; the C1.7.0 group
   `AddonStore::Updates` is removed from the user layout) and always there

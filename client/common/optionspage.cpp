@@ -151,8 +151,8 @@ static RVPrefPageHandlerRec g_psoHandler = { PsoCreate, PsoCheck, PsoUpdate, Pso
 void PSRegisterOptionsPage(const char* prefsType)
 {
     AFX_MANAGE_MODULE_STATE;
+    const std::wstring w = FPLoc(IDS_PSO_PAGE);   // before DURING: the SDK's longjmp would skip its destructor
     DURING
-        std::wstring w = FPLoc(IDS_PSO_PAGE);
         DUText t = DUTextFromUnicode((const DUUTF16Val*)w.c_str(), kUTF16HostEndian);
         RVAppRegisterPrefsPage(prefsType, "PsGeneral", t, &g_psoHandler);
     HANDLER END_HANDLER

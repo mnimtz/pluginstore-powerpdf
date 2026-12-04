@@ -437,6 +437,7 @@ int TAHAPI HftShowHelp(const wchar_t* addonId, const wchar_t* topic)
 
 DCCB1 HFT DCCB2 ProvideHft(HFTServer server, DUVersion version, void* /*rock*/)
 {
+    AFX_MANAGE_MODULE_STATE;
     if (version > TAH_HFT_VERSION_1) return NULL;   // a newer interface than we have
     if (!g_hftV1)
     {

@@ -107,8 +107,8 @@ bool CurrentHost(std::wstring& root, std::wstring& versionLong)
            !psguard::IsReparse(root + L"\\bin\\Plug-Ins");
 }
 
-// Store policies (C2.6.0), read like the client reads them: HKLM ...\Tungsten Power PDF\PluginStore\
-// Policies\Store, DWORD or a decimal string. The Power PDF upgrade deletes that key, and the guard runs
+// Store policies (C2.6.0), read like the client reads them: HKLM ...\Tungsten Power PDF\PluginStore\Policies\Store,
+// DWORD or a decimal string. The Power PDF upgrade deletes that key, and the guard runs
 // before the next Group Policy refresh: while the PluginStore key is missing, its copy in our registry
 // backup counts. Whenever the live key exists it wins, so a policy IT removed stays removed.
 bool PolicyDword(const wchar_t* name, DWORD& v)

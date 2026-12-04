@@ -239,7 +239,7 @@ a { color: var(--head); }
   <tr><td>M'avertir une fois de chaque nouvelle mise à jour</td><td>L’avertissement unique du chapitre <a href="#updates">Mises à jour</a> (par défaut : activé).</td></tr>
   <tr><td>Journalisation détaillée</td><td>Écrit davantage de détails dans <code>%TEMP%\PluginStore.log</code>, pour le dépannage.</td></tr>
 </table>
-<p>En bas figure la version du client, par exemple « Client Add-on Store version 2.6.1 ».</p>
+<p>En bas figure la version du client, par exemple « Client Add-on Store version 2.6.2 ».</p>
 
 <h1 id="links-from-the-website-manual-installation">Liens depuis le site web, installation manuelle</h1>
 <h2 id="links-from-the-website-manual-installation-install-in-power-pdf">« Installer dans Power PDF »</h2>
@@ -305,7 +305,7 @@ a { color: var(--head); }
 <h2 id="for-administrators-privacy">Confidentialité</h2>
 <p>Le client n’envoie aucun document, ni aucun nom d’utilisateur ou d’ordinateur. Chaque requête transmet des données techniques au serveur du store :</p>
 <ul>
-  <li>l’identifiant du programme avec les versions du client, de Power PDF et de Windows ainsi que l’architecture du processeur, par exemple <code>AddonStore-PowerPDF/2.6.1 (PowerPDF …; Windows …; x64)</code> ;</li>
+  <li>l’identifiant du programme avec les versions du client, de Power PDF et de Windows ainsi que l’architecture du processeur, par exemple <code>AddonStore-PowerPDF/2.6.2 (PowerPDF …; Windows …; x64)</code> ;</li>
   <li>le mode de licence de Power PDF (<code>cloud</code>, <code>serial</code> ou <code>unknown</code>), afin que le store puisse vérifier s’il peut être utilisé ;</li>
   <li>uniquement avec un code client : les codes et un identifiant d’installation aléatoire de cet utilisateur ; le serveur n’en conserve qu’une valeur de contrôle par livraison.</li>
 </ul>
@@ -447,6 +447,7 @@ a { color: var(--head); }
 <h1 id="version-history">Historique des versions</h1>
 <table>
   <tr><th>Version</th><th>Nouveautés</th></tr>
+  <tr><td>2.6.2</td><td>Recherche : l'Add-on Store, son bouton des mises à jour et l'aide des add-ons se trouvent désormais aussi via la zone de recherche en haut à droite de Power PDF. Petites corrections pour un fonctionnement plus stable.</td></tr>
   <tr><td>2.6.1</td><td>Ruban : l'onglet Aide n'affiche plus qu'une fois le bouton des mises à jour ; les copies en trop disparaissent au prochain démarrage de Power PDF. La fenêtre de l'Add-on Store affiche désormais sa version en bas.</td></tr>
   <tr><td>2.6.0</td><td>Mises à jour de Power PDF : l'Add-on Store vous indique désormais une fois les modules qu'il a rétablis. Les administrateurs peuvent désactiver le rétablissement automatique ou ne conserver que la liste des modules ; l'Add-on Store propose alors de les réinstaller avec une seule confirmation.</td></tr>
   <tr><td>2.5.0</td><td>Mises à jour de Power PDF : après une mise à jour de Power PDF, l'Add-on Store se rétablit automatiquement avec vos modules, quelques secondes après l'installation et sans nouveau téléchargement. Un module hors service le reste.</td></tr>
@@ -481,6 +482,6 @@ a { color: var(--head); }
   <tr><td>0.5.0</td><td>Évaluations, signalements de problèmes, captures d’écran.</td></tr>
   <tr><td>0.4.0</td><td>Fenêtre moderne du store.</td></tr>
 </table>
-<p>Add-on Store 2.6.1 · Tungsten Automation · Ce manuel décrit le client pour Tungsten Power PDF.</p>
+<p>Add-on Store 2.6.2 · Tungsten Automation · Ce manuel décrit le client pour Tungsten Power PDF.</p>
 </body>
 </html>

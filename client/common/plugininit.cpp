@@ -112,6 +112,7 @@ DCCB1 DUBool DCCB2 PluginInit()
 // re-applying at shutdown keeps the Add-on Store group last for the next start.
 DCCB1 DUBool DCCB2 PluginUnload()
 {
+    AFX_MANAGE_MODULE_STATE;
     DURING fplayout::ApplyButtons(PluginsFolder(), kPSRegKey); HANDLER END_HANDLER
     DURING PSLinkShutdown(); HANDLER END_HANDLER
     try { PSHelpShutdown(); } catch (...) {}
