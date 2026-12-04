@@ -381,6 +381,7 @@ header.tp-head{padding:12px 18px}
 .sect .pill{font-weight:700;letter-spacing:0}
 footer{border-top:1px solid var(--tp-gray-200);padding:8px 18px;font-size:11.5px;color:var(--tp-text-muted);display:flex;gap:10px;align-items:center;flex:none}
 footer .grow{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer .ver{white-space:nowrap;unicode-bidi:isolate;flex:none}
 .veil{position:fixed;inset:0;background:var(--tp-veil);display:none;align-items:center;justify-content:center;z-index:10}
 .veil.on{display:flex}
 .modal{background:var(--tp-white);border-radius:12px;padding:20px 22px;width:min(460px,90vw);max-height:80vh;overflow:auto;box-shadow:var(--tp-shadow-dialog)}
@@ -480,6 +481,7 @@ body.upmode #storeBtn{display:flex;margin-inline-start:auto}
     <span class="grow" id="disc"></span>
     <a class="link" id="discLink"></a>
     <a class="link" id="reportStore"></a>
+    <span class="ver" id="ver"></span>
   </footer>
 </div>
 <div class="veil" id="veil"><div class="modal" id="modal"></div></div>
@@ -1113,6 +1115,7 @@ function apply(m) {
       modal(S.disclaimerBtn, beta ? S.modeBetaDisc + "\n\n" + S.disclaimerFull : S.disclaimerFull, [{ label: S.close }]);
       var para = $("modal").querySelector("p"); if (para && beta) para.style.whiteSpace = "pre-line";
     };
+    $("ver").textContent = m.version ? (S.title || "Add-on Store") + " " + m.version : "";   // C2.6.1: which client runs
     $("reportStore").textContent = S.reportStore || "";
     $("reportStore").onclick = function () { reportForm({ id: "com.tungsten.pluginstore", name: S.title }); };
     $("migBtn").textContent = S.migrateBtn || ""; $("migLater").textContent = S.later || "";

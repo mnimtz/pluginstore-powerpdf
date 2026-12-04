@@ -1003,6 +1003,18 @@ pending its icon gets the amber dot and its tooltip the number. The groups of
 1.7.0 and 1.9.0 (`AddonStore::Updates`, `AddonStore::Help` with its extra
 "Add-on Store" button) are removed from the user layout.
 
+**Each own group once only (client 2.6.1, Dec 4, 2026):** colleagues with
+client 1.9.1 (MSI of Oct 8, 2026, never updated: 1.9.x offers its own update
+only in the store window) saw "Updates" four times in the Help tab; their user
+layout held `AddonStore::HelpTab` four times, and the client only checked
+whether the group was there. At every start the client now keeps the first
+copy of `AddonStore::HelpTab`, `AddonStore::Store` and
+`FeaturePack::AddonStoreHelp` and removes the others (`RemoveExtraGroups` in
+`client/common/layoutpatch.h`, also self-closing copies; a copy without an end
+tag is left alone; test `client/tests/layout_dedup_test.cpp`). The store
+window's footer shows the client version ("Add-on Store 2.6.1"), which was
+visible nowhere before.
+
 **Available updates (client 1.9.0):**
 - The Help tab group is now `AddonStore::Help` (new atoms; the C1.7.0 group
   `AddonStore::Updates` is removed from the user layout) and always there

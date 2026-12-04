@@ -282,6 +282,31 @@ inline bool RemoveGroup(std::wstring& text, const wchar_t* name)
     return changed;
 }
 
+// C2.6.1: keeps the first copy of a group and removes every further one (also <PFFGroup .../>). Profiles
+// that ran client 1.9.1 showed the Help tab's "Updates" four times: their layout held the group four times,
+// and EnsureHelpGroup only ever checked whether it was there. Returns true when a copy was removed.
+inline bool RemoveExtraGroups(std::wstring& text, const wchar_t* name)
+{
+    const std::wstring tag = std::wstring(L"<PFFGroup name=\"") + name + L"\"";
+    size_t first = text.find(tag);
+    if (first == std::wstring::npos) return false;
+    size_t open = text.find(L'>', first);
+    if (open == std::wstring::npos) return false;
+    size_t end;
+    if (text[open - 1] == L'/') end = open + 1;
+    else
+    {
+        end = text.find(L"</PFFGroup>", first);
+        if (end == std::wstring::npos) return false;
+        end += wcslen(L"</PFFGroup>");
+    }
+    std::wstring rest = text.substr(end);
+    if (!RemoveGroup(rest, name)) return false;
+    text.erase(end);
+    text += rest;
+    return true;
+}
+
 // "Updates available" (C1.7.0): our own group at the end of Power PDF's Help tab ("help").
 // C1.9.1: one "Updates" button that is always there (new atoms again: the host caches a group's button
 // list by name); the groups of C1.7.0 (AddonStore::Updates) and C1.9.0 (AddonStore::Help) are removed.
@@ -294,6 +319,7 @@ inline bool EnsureHelpGroup(std::wstring& text)
     // the earlier groups go (their buttons moved into the new one)
     for (const wchar_t* oldName : kOldHelpGroups)
         if (RemoveGroup(text, oldName)) changed = true;   // C1.9.2: every copy, also <PFFGroup .../>
+    if (RemoveExtraGroups(text, kHelpGroup)) changed = true;   // C2.6.1: one "Updates" group, not four
     if (text.find(std::wstring(L"\"") + kHelpGroup + L"\"") != std::wstring::npos) return changed;
     size_t tb = text.find(L"<toolbar name=\"help\"");
     if (tb == std::wstring::npos) return changed;
@@ -1001,6 +1027,9 @@ inline int ApplyButtons(const std::wstring& pluginsDir = std::wstring(), const w
             if (EnforceButtonOrder(text, kGroups[gi])) changed = true;
         }
         if (PatchButtons(text)) changed = true;
+        // C2.6.1: the store's other own groups once only as well (the Help tab's group: EnsureHelpGroup)
+        if (RemoveExtraGroups(text, kGroups[0].name)) changed = true;
+        if (RemoveExtraGroups(text, kHelpCenterGroup)) changed = true;
         if (EnsureHelpGroup(text)) changed = true;   // C1.7.0
         if (CleanLeftPanel(text)) changed = true;   // never touch the native <Left> bar; strip old entries
         if (RemoveGoneFromAccessTab(text, gone)) changed = true;   // C2.3.1: uninstalled, out of the Accessibility tab
