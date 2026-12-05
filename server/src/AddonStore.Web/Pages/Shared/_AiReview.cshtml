@@ -28,13 +28,16 @@
         }
         @if (Model.CanCreate)
         {
-            <form method="post" asp-page-handler="AiReview" asp-route-id="@v.PackageId" style="display:inline">
+            @* S2.8.13: the answer comes back at this box (#ai-id), not at the top of a long page, and the button says
+               that the AI is working (10 to 30 s); before, a reviewer saw the page reload at its top and thought the
+               click had done nothing *@
+            <form method="post" asp-page-handler="AiReview" asp-route-id="@v.PackageId" asp-fragment="ai-@v.Id" style="display:inline">
                 <input type="hidden" name="versionId" value="@v.Id" />
-                <button type="submit" class="btn small secondary">@L[original is null ? "Create AI review aid" : "Create again"]</button>
+                <button type="submit" class="btn small secondary" data-busy="@L["Please wait…"].Value">@L[original is null ? "Create AI review aid" : "Create again"]</button>
             </form>
             @if (original is not null)
             {
-                <form method="post" asp-page-handler="AiTranslate" asp-route-id="@v.PackageId" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <form method="post" asp-page-handler="AiTranslate" asp-route-id="@v.PackageId" asp-fragment="ai-@v.Id" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
                     <input type="hidden" name="versionId" value="@v.Id" />
                     <select name="lang" aria-label="@L["Language"]" style="width:auto">
                         @foreach (var code in AddonStore.Web.Services.AiAssist.ReviewLanguages.Keys.Where(c => c != written))
@@ -42,11 +45,15 @@
                             <option value="@code" selected="@(code == offer)">@LangName(code)</option>
                         }
                     </select>
-                    <button type="submit" class="btn small secondary">@L["Show in this language"]</button>
+                    <button type="submit" class="btn small secondary" data-busy="@L["Please wait…"].Value">@L["Show in this language"]</button>
                 </form>
             }
         }
     </div>
+    @if (ViewData["AiError:" + v.Id] is string aiError)
+    {
+        <div class="alert error" role="alert">@L[aiError]</div>
+    }
     @if (rv is not null)
     {
         @if (translated is not null)

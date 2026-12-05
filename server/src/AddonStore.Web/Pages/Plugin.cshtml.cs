@@ -253,8 +253,9 @@ public class PluginModel : PageModel
         // the configured review language (English by default, S1.11.0); other languages on request
         var lang = (await HttpContext.RequestServices.GetRequiredService<AiService>().ConfigAsync()).ReviewLanguage;
         var ok = await _assist.ReviewAsync(v, lang, HttpContext.RequestAborted);
-        Notice = ok ? "AI review aid created." : "The AI provider gave no usable answer. Check the connection test in the settings.";
+        Notice = ok ? "AI review aid created." : AiFailed;
         NoticeKind = ok ? "ok" : "error";
+        if (!ok) ViewData["AiError:" + versionId] = AiFailed;   // S2.8.13: the answer opens at the box, show it there too
         await LoadAsync(id!);
         return Page();
     }
@@ -267,10 +268,12 @@ public class PluginModel : PageModel
         if (v is null || !AiReviewOn) { Notice = "This action is not allowed for this version."; NoticeKind = "warn"; return Page(); }
         var code = AiAssist.ReviewLanguage(lang);
         if (await _assist.TranslateReviewAsync(v, code, HttpContext.RequestAborted)) ViewData["AiLang:" + versionId] = code;
-        else { Notice = "The AI provider gave no usable answer. Check the connection test in the settings."; NoticeKind = "error"; }
+        else { Notice = AiFailed; NoticeKind = "error"; ViewData["AiError:" + versionId] = AiFailed; }
         await LoadAsync(id!);
         return Page();
     }
+
+    private const string AiFailed = "The AI provider gave no usable answer. Check the connection test in the settings.";
 
     public Task<IActionResult> OnPostWithdrawAllAsync(string id) =>
         ActAsync(id, () => _actions.WithdrawPackageAsync(id, Me!, IsAdmin));

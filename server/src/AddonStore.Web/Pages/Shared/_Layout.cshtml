@@ -415,6 +415,23 @@ else
         dlg.showModal();
         no.focus();
     }, true);
+    // S2.8.13: buttons of slow actions (data-busy, e.g. the AI review aid) say that the server works and
+    // cannot be clicked twice; after the page comes back from the browser's back/forward cache they work again
+    document.addEventListener('submit', function (e) {
+        var b = e.submitter;
+        if (e.defaultPrevented || !b || !b.dataset || !b.dataset.busy) return;
+        setTimeout(function () {   // after the browser has taken the form data
+            b.dataset.label = b.textContent; b.textContent = b.dataset.busy;
+            b.disabled = true; b.setAttribute('aria-busy', 'true');
+        }, 0);
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        document.querySelectorAll('button[aria-busy=true]').forEach(function (b) {
+            b.disabled = false; b.removeAttribute('aria-busy');
+            if (b.dataset.label) b.textContent = b.dataset.label;
+        });
+    });
     document.addEventListener('error', function (e) {
         var i = e.target;
         if (i.tagName === 'IMG' && i.dataset.fallback && i.src.indexOf(i.dataset.fallback) < 0) i.src = i.dataset.fallback;

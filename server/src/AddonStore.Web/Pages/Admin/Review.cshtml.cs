@@ -68,11 +68,13 @@ public class ReviewModel : PageModel
         var v = Queue.FirstOrDefault(x => x.Id == versionId);
         if (v is null || !AiReviewOn) { Notice = "This action is not allowed for this version."; return; }
         var lang = (await HttpContext.RequestServices.GetRequiredService<AddonStore.Web.Services.AiService>().ConfigAsync()).ReviewLanguage;
-        Notice = await _assist.ReviewAsync(v, lang, HttpContext.RequestAborted)
-            ? "AI review aid created."
-            : "The AI provider gave no usable answer. Check the connection test in the settings.";
+        var ok = await _assist.ReviewAsync(v, lang, HttpContext.RequestAborted);
+        Notice = ok ? "AI review aid created." : AiFailed;
+        if (!ok) ViewData["AiError:" + versionId] = AiFailed;   // S2.8.13: the answer opens at the box, show it there too
         await LoadAsync();
     }
+
+    private const string AiFailed = "The AI provider gave no usable answer. Check the connection test in the settings.";
 
     /// <summary>Shows the review aid in another language (S1.11.0).</summary>
     public async Task OnPostAiTranslateAsync(int versionId, string? lang)
@@ -82,7 +84,7 @@ public class ReviewModel : PageModel
         if (v is null || !AiReviewOn) { Notice = "This action is not allowed for this version."; return; }
         var code = AddonStore.Web.Services.AiAssist.ReviewLanguage(lang);
         if (await _assist.TranslateReviewAsync(v, code, HttpContext.RequestAborted)) ViewData["AiLang:" + versionId] = code;
-        else Notice = "The AI provider gave no usable answer. Check the connection test in the settings.";
+        else { Notice = AiFailed; ViewData["AiError:" + versionId] = AiFailed; }
         await LoadAsync();
     }
 
