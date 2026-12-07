@@ -433,10 +433,11 @@ body.upmode #storeBtn{display:flex;margin-inline-start:auto}
 .ucard .un{font-weight:700;color:var(--tp-navy);font-size:14px}
 .ucard .uv{font-size:12px;color:var(--tp-text-muted);margin:2px 0 8px}
 .ucard .ut{white-space:pre-wrap;font-size:13px;line-height:1.5;color:var(--tp-ink);max-height:240px;overflow:auto;user-select:text}
+.ucard .uw{font-size:13px;line-height:1.5;color:var(--tp-warn);background:var(--tp-warn-bg);border-radius:6px;padding:6px 10px;margin:0 0 8px}
 .ucard .ua{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .tile.pp{background:var(--tp-navy);font-size:12px}
 .tile.pp img{border:1px solid var(--tp-gray-200);border-radius:inherit;box-sizing:border-box;padding:4px}
-[dir=rtl] .ucard .un,[dir=rtl] .ucard .ut{unicode-bidi:plaintext;text-align:start}
+[dir=rtl] .ucard .un,[dir=rtl] .ucard .ut,[dir=rtl] .ucard .uw{unicode-bidi:plaintext;text-align:start}
 </style>
 </head>
 <body>
@@ -718,10 +719,11 @@ function setMode(md) {
   if (mode === "store" && ppu) $("ppu").style.display = "flex";
   render();
 }
-function ucard(tileEl, name, version, text, buttons) {
+function ucard(tileEl, name, version, text, buttons, warn) {
   var c = el("div", "ucard"); c.appendChild(tileEl);
   var b = el("div", "ub"); b.appendChild(el("div", "un", name));
   if (version) b.appendChild(el("div", "uv", version));
+  if (warn) { var w = el("div", "uw", warn); w.setAttribute("role", "status"); b.appendChild(w); }   // C2.6.3: why the last attempt failed
   if (text) b.appendChild(el("div", "ut", text));
   var a = el("div", "ua");
   buttons.forEach(function (x) { var e = el("button", "btn sm" + (x.sec ? " sec" : ""), x.label); e.disabled = !!x.disabled; e.onclick = x.fn; a.appendChild(e); });
@@ -758,7 +760,7 @@ function renderUpdates() {
     n++;
     var st = el("div", "tile pp", "AS");   // C2.0.0: navy like every letter tile (white on #00A0FB missed the contrast minimum)
     u.appendChild(ucard(st, S.title, fmt(S.updFromTo, self.installed, self.version), self.changelog || "",
-      [{ label: S.selfUpdateBtn, disabled: busy, fn: function () { busyModal(S.selfUpdateBtn); post({ cmd: "selfUpdate" }); } }]));
+      [{ label: S.selfUpdateBtn, disabled: busy, fn: function () { busyModal(S.selfUpdateBtn); post({ cmd: "selfUpdate" }); } }], self.fail || ""));
   }
   ups.forEach(function (x) {
     n++;
@@ -1183,7 +1185,7 @@ function apply(m) {
       $("migBtn").disabled = busy;
       $("migBtn").onclick = function () { if (busy) return; $("mig").style.display = "none"; migQueue = mig.items.slice(); migDone = 0; migNext(); };
     }
-    if (self) $("updText").textContent = fmt(S.selfUpdate, self.version, self.installed);
+    if (self) $("updText").textContent = self.fail || fmt(S.selfUpdate, self.version, self.installed);   // C2.6.3: the reason first, the button stays
     if (m.select) { sel = m.select; cat = ""; }
     render();
     var sc = $("selcard"); if (sc && m.select) sc.scrollIntoView({ block: "center" });

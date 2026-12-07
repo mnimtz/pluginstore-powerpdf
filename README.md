@@ -1025,6 +1025,23 @@ development team. The buttons "Add-on Store", "Updates" (Help tab) and the add-o
 in front ("Add-on Store Updates"). `std::wstring` locals moved out of `DURING` blocks (the SDK's longjmp
 skips their destructors), and `AFX_MANAGE_MODULE_STATE` is the first statement of every host callback.
 
+**Why a self-update did not arrive (client 2.6.3, Dec 7, 2026):** before, a failed self-update looked like
+one that worked: Power PDF closed, started again, and the old client offered the same update at once (a
+colleague on 2.4.0 tried again and again). Now `PSSelfUpdateFinish` writes `SelfUpdateTarget` to HKCU
+(`kPSRegKey`) before the helper starts; the helper writes `SelfUpdateResult`: the exit code of the elevated
+step (msiexec), or the Win32 code of the elevation that did not happen (1223 = Windows confirmation
+cancelled; the PowerShell function is `Set-UpdateResult`, because a one-letter `R` is the built-in alias of
+`Invoke-History`). At the next start (timer 10 s, after the restore notice) the client compares the target
+with its own version; when it is still older it tells the user once per attempt why
+(`SelfUpdateNoticed` = target|code), and the store window shows the same reason in the bar and on the
+Updates card. Reasons in `store/selfresult.h` (test `client/tests/selfresult_tests.cpp`): cancelled, another
+setup running (1618), Windows policy (1625/1643/1260), setup said yes but the old client still runs, no
+result (Power PDF not closed in time), any other code with the path of the MSI log. Once the target version
+runs, the record is cleared. The self-update is also no longer offered when the Power PDF fix pack is
+older than the client entry's `minPowerPdfVersion` (`PSSelfUpdateOffered`); only the hotfix form
+"2025.3.8" counts, the exe file version "2025.3.0.72" never blocks. Server S2.8.14 does the same in the
+catalog.
+
 **Available updates (client 1.9.0):**
 - The Help tab group is now `AddonStore::Help` (new atoms; the C1.7.0 group
   `AddonStore::Updates` is removed from the user layout) and always there

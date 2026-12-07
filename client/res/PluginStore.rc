@@ -313,6 +313,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Installing add-ons is switched off by your administrator. Please contact your IT department."
     IDS_PS_RST_RESULT  "%s of %s add-ons were installed. Restart Power PDF now so that they are loaded?"
     IDS_PS_RST_NOT_INSTALLED  "These add-ons could not be installed:\n%s\n\nYou can install them later in the Add-on Store."
+    IDS_PSW_SF_TEXT  "The last update of the Add-on Store to version %s was not installed. %s"
+    IDS_PSW_SF_UAC  "The Windows confirmation was cancelled or is not possible with this user account. Try again and confirm with Yes, or ask your IT department to install the update."
+    IDS_PSW_SF_BUSY  "Another installation was running at the same time. Try again in a few minutes."
+    IDS_PSW_SF_POLICY  "A Windows policy on this computer does not allow the installation. Please contact your IT department."
+    IDS_PSW_SF_STALE  "Windows reported the installation as complete, but Power PDF still loads version %s. Restart the computer and try again."
+    IDS_PSW_SF_NORESULT  "The installation did not start, for example because Power PDF was not closed completely. Close Power PDF and try again."
+    IDS_PSW_SF_CODE  "The installation ended with code %s. Your IT department finds the details in C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -525,6 +532,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Ihr Administrator hat das Installieren von Add-ons abgeschaltet. Bitte wenden Sie sich an Ihre IT."
     IDS_PS_RST_RESULT  "%s von %s Add-ons wurden installiert. Power PDF jetzt neu starten, damit sie geladen werden?"
     IDS_PS_RST_NOT_INSTALLED  "Diese Add-ons konnten nicht installiert werden:\n%s\n\nSie können sie später im Add-on Store installieren."
+    IDS_PSW_SF_TEXT  "Das letzte Update des Add-on Store auf Version %s wurde nicht installiert. %s"
+    IDS_PSW_SF_UAC  "Die Windows-Bestätigung wurde abgebrochen oder ist mit diesem Benutzerkonto nicht möglich. Versuchen Sie es erneut und bestätigen Sie mit Ja, oder bitten Sie Ihre IT, das Update zu installieren."
+    IDS_PSW_SF_BUSY  "Gleichzeitig lief eine andere Installation. Versuchen Sie es in ein paar Minuten erneut."
+    IDS_PSW_SF_POLICY  "Eine Windows-Richtlinie auf diesem Computer erlaubt die Installation nicht. Bitte wenden Sie sich an Ihre IT."
+    IDS_PSW_SF_STALE  "Windows hat die Installation als abgeschlossen gemeldet, Power PDF lädt aber noch Version %s. Starten Sie den Computer neu und versuchen Sie es erneut."
+    IDS_PSW_SF_NORESULT  "Die Installation hat nicht begonnen, zum Beispiel weil Power PDF nicht vollständig beendet war. Beenden Sie Power PDF und versuchen Sie es erneut."
+    IDS_PSW_SF_CODE  "Die Installation endete mit Code %s. Ihre IT findet die Einzelheiten in C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -737,6 +751,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Votre administrateur a désactivé l'installation des modules. Contactez votre service informatique."
     IDS_PS_RST_RESULT  "%s modules sur %s ont été installés. Redémarrer Power PDF maintenant pour les charger ?"
     IDS_PS_RST_NOT_INSTALLED  "Ces modules n'ont pas pu être installés :\n%s\n\nVous pourrez les installer plus tard dans l'Add-on Store."
+    IDS_PSW_SF_TEXT  "La dernière mise à jour de l'Add-on Store vers la version %s n'a pas été installée. %s"
+    IDS_PSW_SF_UAC  "La confirmation Windows a été annulée ou n'est pas possible avec ce compte d'utilisateur. Réessayez et confirmez avec Oui, ou demandez à votre service informatique d'installer la mise à jour."
+    IDS_PSW_SF_BUSY  "Une autre installation était en cours au même moment. Réessayez dans quelques minutes."
+    IDS_PSW_SF_POLICY  "Une stratégie Windows de cet ordinateur n'autorise pas l'installation. Contactez votre service informatique."
+    IDS_PSW_SF_STALE  "Windows a signalé l'installation comme terminée, mais Power PDF charge encore la version %s. Redémarrez l'ordinateur et réessayez."
+    IDS_PSW_SF_NORESULT  "L'installation n'a pas commencé, par exemple parce que Power PDF n'était pas entièrement fermé. Fermez Power PDF et réessayez."
+    IDS_PSW_SF_CODE  "L'installation s'est terminée avec le code %s. Votre service informatique trouvera les détails dans C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -949,6 +970,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "L'amministratore ha disattivato l'installazione dei componenti aggiuntivi. Contatta il reparto IT."
     IDS_PS_RST_RESULT  "Sono stati installati %s componenti aggiuntivi su %s. Riavviare ora Power PDF per caricarli?"
     IDS_PS_RST_NOT_INSTALLED  "Impossibile installare questi componenti aggiuntivi:\n%s\n\nPotrai installarli più tardi nell'Add-on Store."
+    IDS_PSW_SF_TEXT  "L'ultimo aggiornamento dell'Add-on Store alla versione %s non è stato installato. %s"
+    IDS_PSW_SF_UAC  "La conferma di Windows è stata annullata o non è possibile con questo account utente. Riprova e conferma con Sì, oppure chiedi al reparto IT di installare l'aggiornamento."
+    IDS_PSW_SF_BUSY  "Contemporaneamente era in corso un'altra installazione. Riprova tra qualche minuto."
+    IDS_PSW_SF_POLICY  "Un criterio di Windows su questo computer non consente l'installazione. Contatta il reparto IT."
+    IDS_PSW_SF_STALE  "Windows ha segnalato l'installazione come completata, ma Power PDF carica ancora la versione %s. Riavvia il computer e riprova."
+    IDS_PSW_SF_NORESULT  "L'installazione non è stata avviata, ad esempio perché Power PDF non era chiuso del tutto. Chiudi Power PDF e riprova."
+    IDS_PSW_SF_CODE  "L'installazione è terminata con il codice %s. Il reparto IT trova i dettagli in C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1161,6 +1189,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Su administrador ha desactivado la instalación de complementos. Póngase en contacto con su departamento de TI."
     IDS_PS_RST_RESULT  "Se instalaron %s de %s complementos. ¿Reiniciar Power PDF ahora para cargarlos?"
     IDS_PS_RST_NOT_INSTALLED  "No se pudieron instalar estos complementos:\n%s\n\nPuede instalarlos más tarde en Add-on Store."
+    IDS_PSW_SF_TEXT  "La última actualización de Add-on Store a la versión %s no se instaló. %s"
+    IDS_PSW_SF_UAC  "La confirmación de Windows se canceló o no es posible con esta cuenta de usuario. Vuelva a intentarlo y confirme con Sí, o pida a su departamento de TI que instale la actualización."
+    IDS_PSW_SF_BUSY  "Al mismo tiempo se estaba ejecutando otra instalación. Vuelva a intentarlo en unos minutos."
+    IDS_PSW_SF_POLICY  "Una directiva de Windows de este equipo no permite la instalación. Póngase en contacto con su departamento de TI."
+    IDS_PSW_SF_STALE  "Windows informó de que la instalación había finalizado, pero Power PDF sigue cargando la versión %s. Reinicie el equipo y vuelva a intentarlo."
+    IDS_PSW_SF_NORESULT  "La instalación no se inició, por ejemplo porque Power PDF no estaba cerrado por completo. Cierre Power PDF y vuelva a intentarlo."
+    IDS_PSW_SF_CODE  "La instalación terminó con el código %s. Su departamento de TI encontrará los detalles en C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1373,6 +1408,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Uw beheerder heeft het installeren van invoegtoepassingen uitgeschakeld. Neem contact op met uw IT-afdeling."
     IDS_PS_RST_RESULT  "%s van %s invoegtoepassingen zijn geïnstalleerd. Power PDF nu opnieuw starten zodat ze worden geladen?"
     IDS_PS_RST_NOT_INSTALLED  "Deze invoegtoepassingen konden niet worden geïnstalleerd:\n%s\n\nU kunt ze later in de Add-on Store installeren."
+    IDS_PSW_SF_TEXT  "De laatste update van de Add-on Store naar versie %s is niet geïnstalleerd. %s"
+    IDS_PSW_SF_UAC  "De Windows-bevestiging is geannuleerd of is met dit gebruikersaccount niet mogelijk. Probeer het opnieuw en bevestig met Ja, of vraag uw IT-afdeling de update te installeren."
+    IDS_PSW_SF_BUSY  "Er liep tegelijkertijd een andere installatie. Probeer het over een paar minuten opnieuw."
+    IDS_PSW_SF_POLICY  "Een Windows-beleid op deze computer staat de installatie niet toe. Neem contact op met uw IT-afdeling."
+    IDS_PSW_SF_STALE  "Windows heeft de installatie als voltooid gemeld, maar Power PDF laadt nog versie %s. Start de computer opnieuw op en probeer het opnieuw."
+    IDS_PSW_SF_NORESULT  "De installatie is niet begonnen, bijvoorbeeld omdat Power PDF niet volledig was afgesloten. Sluit Power PDF af en probeer het opnieuw."
+    IDS_PSW_SF_CODE  "De installatie is beëindigd met code %s. Uw IT-afdeling vindt de details in C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1585,6 +1627,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "O administrador desativou a instalação de suplementos. Entre em contato com o departamento de TI."
     IDS_PS_RST_RESULT  "%s de %s suplementos foram instalados. Reiniciar o Power PDF agora para carregá-los?"
     IDS_PS_RST_NOT_INSTALLED  "Não foi possível instalar estes suplementos:\n%s\n\nVocê pode instalá-los mais tarde no Add-on Store."
+    IDS_PSW_SF_TEXT  "A última atualização do Add-on Store para a versão %s não foi instalada. %s"
+    IDS_PSW_SF_UAC  "A confirmação do Windows foi cancelada ou não é possível com esta conta de usuário. Tente novamente e confirme com Sim, ou peça ao departamento de TI que instale a atualização."
+    IDS_PSW_SF_BUSY  "Outra instalação estava em andamento ao mesmo tempo. Tente novamente em alguns minutos."
+    IDS_PSW_SF_POLICY  "Uma política do Windows neste computador não permite a instalação. Entre em contato com o departamento de TI."
+    IDS_PSW_SF_STALE  "O Windows informou que a instalação foi concluída, mas o Power PDF ainda carrega a versão %s. Reinicie o computador e tente novamente."
+    IDS_PSW_SF_NORESULT  "A instalação não começou, por exemplo porque o Power PDF não estava totalmente fechado. Feche o Power PDF e tente novamente."
+    IDS_PSW_SF_CODE  "A instalação terminou com o código %s. O departamento de TI encontra os detalhes em C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1797,6 +1846,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Din administrator har slået installation af tilføjelsesprogrammer fra. Kontakt din it-afdeling."
     IDS_PS_RST_RESULT  "%s af %s tilføjelsesprogrammer blev installeret. Genstart Power PDF nu, så de bliver indlæst?"
     IDS_PS_RST_NOT_INSTALLED  "Disse tilføjelsesprogrammer kunne ikke installeres:\n%s\n\nDu kan installere dem senere i Add-on Store."
+    IDS_PSW_SF_TEXT  "Den seneste opdatering af Add-on Store til version %s blev ikke installeret. %s"
+    IDS_PSW_SF_UAC  "Windows-bekræftelsen blev annulleret eller er ikke mulig med denne brugerkonto. Prøv igen, og bekræft med Ja, eller bed din it-afdeling om at installere opdateringen."
+    IDS_PSW_SF_BUSY  "En anden installation kørte samtidig. Prøv igen om et par minutter."
+    IDS_PSW_SF_POLICY  "En Windows-politik på denne computer tillader ikke installationen. Kontakt din it-afdeling."
+    IDS_PSW_SF_STALE  "Windows meldte installationen som fuldført, men Power PDF indlæser stadig version %s. Genstart computeren, og prøv igen."
+    IDS_PSW_SF_NORESULT  "Installationen startede ikke, for eksempel fordi Power PDF ikke var helt lukket. Luk Power PDF, og prøv igen."
+    IDS_PSW_SF_CODE  "Installationen sluttede med kode %s. Din it-afdeling kan finde detaljerne i C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2009,6 +2065,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Järjestelmänvalvoja on poistanut lisäosien asennuksen käytöstä. Ota yhteyttä IT-tukeen."
     IDS_PS_RST_RESULT  "%s/%s lisäosaa asennettiin. Käynnistetäänkö Power PDF nyt uudelleen, jotta ne latautuvat?"
     IDS_PS_RST_NOT_INSTALLED  "Näitä lisäosia ei voitu asentaa:\n%s\n\nVoit asentaa ne myöhemmin Add-on Storessa."
+    IDS_PSW_SF_TEXT  "Add-on Storen viimeisintä päivitystä versioon %s ei asennettu. %s"
+    IDS_PSW_SF_UAC  "Windowsin vahvistus peruutettiin tai se ei ole mahdollinen tällä käyttäjätilillä. Yritä uudelleen ja vahvista valitsemalla Kyllä, tai pyydä IT-tukea asentamaan päivitys."
+    IDS_PSW_SF_BUSY  "Samaan aikaan oli käynnissä toinen asennus. Yritä uudelleen muutaman minuutin kuluttua."
+    IDS_PSW_SF_POLICY  "Tämän tietokoneen Windows-käytäntö ei salli asennusta. Ota yhteyttä IT-tukeen."
+    IDS_PSW_SF_STALE  "Windows ilmoitti asennuksen valmistuneen, mutta Power PDF lataa yhä version %s. Käynnistä tietokone uudelleen ja yritä uudelleen."
+    IDS_PSW_SF_NORESULT  "Asennus ei alkanut, esimerkiksi koska Power PDF ei ollut kokonaan suljettu. Sulje Power PDF ja yritä uudelleen."
+    IDS_PSW_SF_CODE  "Asennus päättyi koodiin %s. IT-tuki löytää tiedot tiedostosta C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2221,6 +2284,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Administratoren har slått av installering av tillegg. Kontakt IT-avdelingen."
     IDS_PS_RST_RESULT  "%s av %s tillegg ble installert. Starte Power PDF på nytt nå slik at de lastes inn?"
     IDS_PS_RST_NOT_INSTALLED  "Disse tilleggene kunne ikke installeres:\n%s\n\nDu kan installere dem senere i Add-on Store."
+    IDS_PSW_SF_TEXT  "Den siste oppdateringen av Add-on Store til versjon %s ble ikke installert. %s"
+    IDS_PSW_SF_UAC  "Windows-bekreftelsen ble avbrutt eller er ikke mulig med denne brukerkontoen. Prøv igjen og bekreft med Ja, eller be IT-avdelingen om å installere oppdateringen."
+    IDS_PSW_SF_BUSY  "En annen installasjon pågikk samtidig. Prøv igjen om noen minutter."
+    IDS_PSW_SF_POLICY  "En Windows-policy på denne datamaskinen tillater ikke installasjonen. Kontakt IT-avdelingen."
+    IDS_PSW_SF_STALE  "Windows meldte installasjonen som fullført, men Power PDF laster fortsatt versjon %s. Start datamaskinen på nytt og prøv igjen."
+    IDS_PSW_SF_NORESULT  "Installasjonen startet ikke, for eksempel fordi Power PDF ikke var helt lukket. Lukk Power PDF og prøv igjen."
+    IDS_PSW_SF_CODE  "Installasjonen ble avsluttet med kode %s. IT-avdelingen finner detaljene i C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2433,6 +2503,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Administratören har stängt av installation av tillägg. Kontakta IT-avdelningen."
     IDS_PS_RST_RESULT  "%s av %s tillägg installerades. Starta om Power PDF nu så att de läses in?"
     IDS_PS_RST_NOT_INSTALLED  "Dessa tillägg kunde inte installeras:\n%s\n\nDu kan installera dem senare i Add-on Store."
+    IDS_PSW_SF_TEXT  "Den senaste uppdateringen av Add-on Store till version %s installerades inte. %s"
+    IDS_PSW_SF_UAC  "Windows-bekräftelsen avbröts eller är inte möjlig med det här användarkontot. Försök igen och bekräfta med Ja, eller be IT-avdelningen installera uppdateringen."
+    IDS_PSW_SF_BUSY  "En annan installation pågick samtidigt. Försök igen om några minuter."
+    IDS_PSW_SF_POLICY  "En Windows-princip på den här datorn tillåter inte installationen. Kontakta IT-avdelningen."
+    IDS_PSW_SF_STALE  "Windows rapporterade installationen som slutförd, men Power PDF läser fortfarande in version %s. Starta om datorn och försök igen."
+    IDS_PSW_SF_NORESULT  "Installationen startade inte, till exempel eftersom Power PDF inte var helt stängt. Stäng Power PDF och försök igen."
+    IDS_PSW_SF_CODE  "Installationen avslutades med kod %s. IT-avdelningen hittar detaljerna i C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2645,6 +2722,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Administrator wyłączył instalowanie dodatków. Skontaktuj się z działem IT."
     IDS_PS_RST_RESULT  "Zainstalowano %s z %s dodatków. Uruchomić ponownie Power PDF teraz, aby zostały załadowane?"
     IDS_PS_RST_NOT_INSTALLED  "Nie można zainstalować tych dodatków:\n%s\n\nMożesz zainstalować je później w Add-on Store."
+    IDS_PSW_SF_TEXT  "Ostatnia aktualizacja Add-on Store do wersji %s nie została zainstalowana. %s"
+    IDS_PSW_SF_UAC  "Potwierdzenie systemu Windows zostało anulowane lub nie jest możliwe na tym koncie użytkownika. Spróbuj ponownie i potwierdź przyciskiem Tak albo poproś dział IT o zainstalowanie aktualizacji."
+    IDS_PSW_SF_BUSY  "W tym samym czasie trwała inna instalacja. Spróbuj ponownie za kilka minut."
+    IDS_PSW_SF_POLICY  "Zasady systemu Windows na tym komputerze nie zezwalają na instalację. Skontaktuj się z działem IT."
+    IDS_PSW_SF_STALE  "System Windows zgłosił zakończenie instalacji, ale Power PDF nadal wczytuje wersję %s. Uruchom ponownie komputer i spróbuj jeszcze raz."
+    IDS_PSW_SF_NORESULT  "Instalacja nie rozpoczęła się, na przykład dlatego, że Power PDF nie został całkowicie zamknięty. Zamknij Power PDF i spróbuj ponownie."
+    IDS_PSW_SF_CODE  "Instalacja zakończyła się kodem %s. Dział IT znajdzie szczegóły w pliku C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -2857,6 +2941,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Správce vypnul instalaci doplňků. Obraťte se na oddělení IT."
     IDS_PS_RST_RESULT  "Nainstalováno %s z %s doplňků. Restartovat nyní Power PDF, aby se načetly?"
     IDS_PS_RST_NOT_INSTALLED  "Tyto doplňky nebylo možné nainstalovat:\n%s\n\nMůžete je nainstalovat později v Add-on Store."
+    IDS_PSW_SF_TEXT  "Poslední aktualizace Add-on Store na verzi %s nebyla nainstalována. %s"
+    IDS_PSW_SF_UAC  "Potvrzení systému Windows bylo zrušeno nebo není s tímto uživatelským účtem možné. Zkuste to znovu a potvrďte tlačítkem Ano, nebo požádejte oddělení IT o instalaci aktualizace."
+    IDS_PSW_SF_BUSY  "Současně probíhala jiná instalace. Zkuste to znovu za několik minut."
+    IDS_PSW_SF_POLICY  "Zásada systému Windows na tomto počítači instalaci nepovoluje. Obraťte se na oddělení IT."
+    IDS_PSW_SF_STALE  "Systém Windows ohlásil instalaci jako dokončenou, ale Power PDF stále načítá verzi %s. Restartujte počítač a zkuste to znovu."
+    IDS_PSW_SF_NORESULT  "Instalace nezačala, například proto, že Power PDF nebyl zcela ukončen. Ukončete Power PDF a zkuste to znovu."
+    IDS_PSW_SF_CODE  "Instalace skončila s kódem %s. Oddělení IT najde podrobnosti v souboru C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3069,6 +3160,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "A rendszergazda kikapcsolta a bővítmények telepítését. Forduljon az informatikai részleghez."
     IDS_PS_RST_RESULT  "%s / %s bővítmény települt. Újraindítja most a Power PDF-et, hogy betöltődjenek?"
     IDS_PS_RST_NOT_INSTALLED  "Ezeket a bővítményeket nem sikerült telepíteni:\n%s\n\nKésőbb telepítheti őket az Add-on Store-ban."
+    IDS_PSW_SF_TEXT  "Az Add-on Store legutóbbi frissítése a(z) %s verzióra nem települt. %s"
+    IDS_PSW_SF_UAC  "A Windows megerősítését megszakították, vagy ezzel a felhasználói fiókkal nem lehetséges. Próbálja újra, és erősítse meg az Igen gombbal, vagy kérje meg az informatikai részleget a frissítés telepítésére."
+    IDS_PSW_SF_BUSY  "Ugyanekkor egy másik telepítés is futott. Néhány perc múlva próbálja újra."
+    IDS_PSW_SF_POLICY  "A számítógép egyik Windows-házirendje nem engedélyezi a telepítést. Forduljon az informatikai részleghez."
+    IDS_PSW_SF_STALE  "A Windows befejezettnek jelezte a telepítést, de a Power PDF még mindig a(z) %s verziót tölti be. Indítsa újra a számítógépet, és próbálja újra."
+    IDS_PSW_SF_NORESULT  "A telepítés nem indult el, például mert a Power PDF nem volt teljesen bezárva. Zárja be a Power PDF-et, és próbálja újra."
+    IDS_PSW_SF_CODE  "A telepítés a(z) %s kóddal fejeződött be. Az informatikai részleg a részleteket itt találja: C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3281,6 +3379,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Администратор отключил установку надстроек. Обратитесь в ИТ-отдел."
     IDS_PS_RST_RESULT  "Установлено надстроек: %s из %s. Перезапустить Power PDF сейчас, чтобы они загрузились?"
     IDS_PS_RST_NOT_INSTALLED  "Не удалось установить эти надстройки:\n%s\n\nИх можно установить позже в Add-on Store."
+    IDS_PSW_SF_TEXT  "Последнее обновление Add-on Store до версии %s не было установлено. %s"
+    IDS_PSW_SF_UAC  "Подтверждение Windows было отменено или невозможно для этой учетной записи. Повторите попытку и подтвердите кнопкой «Да» или попросите ИТ-отдел установить обновление."
+    IDS_PSW_SF_BUSY  "Одновременно выполнялась другая установка. Повторите попытку через несколько минут."
+    IDS_PSW_SF_POLICY  "Политика Windows на этом компьютере не разрешает установку. Обратитесь в ИТ-отдел."
+    IDS_PSW_SF_STALE  "Windows сообщила о завершении установки, но Power PDF по-прежнему загружает версию %s. Перезагрузите компьютер и повторите попытку."
+    IDS_PSW_SF_NORESULT  "Установка не началась, например потому, что Power PDF не был полностью закрыт. Закройте Power PDF и повторите попытку."
+    IDS_PSW_SF_CODE  "Установка завершилась с кодом %s. ИТ-отдел найдет подробности в файле C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3493,6 +3598,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "Yöneticiniz eklenti yüklemeyi kapattı. Lütfen BT departmanınıza başvurun."
     IDS_PS_RST_RESULT  "%s / %s eklenti yüklendi. Yüklenmeleri için Power PDF şimdi yeniden başlatılsın mı?"
     IDS_PS_RST_NOT_INSTALLED  "Bu eklentiler yüklenemedi:\n%s\n\nBunları daha sonra Add-on Store'dan yükleyebilirsiniz."
+    IDS_PSW_SF_TEXT  "Add-on Store'un %s sürümüne son güncellemesi yüklenmedi. %s"
+    IDS_PSW_SF_UAC  "Windows onayı iptal edildi veya bu kullanıcı hesabıyla mümkün değil. Yeniden deneyin ve Evet ile onaylayın ya da güncellemeyi yüklemesi için BT departmanınıza başvurun."
+    IDS_PSW_SF_BUSY  "Aynı anda başka bir yükleme çalışıyordu. Birkaç dakika sonra yeniden deneyin."
+    IDS_PSW_SF_POLICY  "Bu bilgisayardaki bir Windows ilkesi yüklemeye izin vermiyor. Lütfen BT departmanınıza başvurun."
+    IDS_PSW_SF_STALE  "Windows yüklemenin tamamlandığını bildirdi, ancak Power PDF hâlâ %s sürümünü yüklüyor. Bilgisayarı yeniden başlatın ve yeniden deneyin."
+    IDS_PSW_SF_NORESULT  "Yükleme başlamadı, örneğin Power PDF tamamen kapatılmadığı için. Power PDF'i kapatın ve yeniden deneyin."
+    IDS_PSW_SF_CODE  "Yükleme %s koduyla sona erdi. BT departmanınız ayrıntıları şu dosyada bulabilir: C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
@@ -3703,6 +3815,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "管理员已关闭加载项安装。请联系您的 IT 部门。"
     IDS_PS_RST_RESULT  "已安装 %s 个加载项（共 %s 个）。立即重新启动 Power PDF 以加载它们？"
     IDS_PS_RST_NOT_INSTALLED  "无法安装以下加载项：\n%s\n\n您可以稍后在 Add-on Store 中安装它们。"
+    IDS_PSW_SF_TEXT  "Add-on Store 上次更新到版本 %s 未安装。%s"
+    IDS_PSW_SF_UAC  "Windows 确认已取消，或此用户帐户无法进行确认。请重试并选择“是”确认，或请 IT 部门安装此更新。"
+    IDS_PSW_SF_BUSY  "当时有另一个安装正在运行。请几分钟后重试。"
+    IDS_PSW_SF_POLICY  "此计算机上的 Windows 策略不允许安装。请联系您的 IT 部门。"
+    IDS_PSW_SF_STALE  "Windows 报告安装已完成，但 Power PDF 仍加载版本 %s。请重新启动计算机后重试。"
+    IDS_PSW_SF_NORESULT  "安装未开始，例如因为 Power PDF 未完全关闭。请关闭 Power PDF 后重试。"
+    IDS_PSW_SF_CODE  "安装以代码 %s 结束。IT 部门可在 C:\\Windows\\Temp\\AddonStoreUpdate-*.log 中找到详细信息。"
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3916,6 +4035,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "系統管理員已關閉增益集安裝。請聯絡您的 IT 部門。"
     IDS_PS_RST_RESULT  "已安裝 %s 個增益集 (共 %s 個)。要立即重新啟動 Power PDF 以載入它們嗎？"
     IDS_PS_RST_NOT_INSTALLED  "無法安裝下列增益集：\n%s\n\n您可以稍後在 Add-on Store 中安裝它們。"
+    IDS_PSW_SF_TEXT  "Add-on Store 上次更新至版本 %s 未安裝。%s"
+    IDS_PSW_SF_UAC  "Windows 確認已取消，或此使用者帳戶無法進行確認。請重試並選擇「是」確認，或請 IT 部門安裝此更新。"
+    IDS_PSW_SF_BUSY  "當時有另一個安裝正在執行。請幾分鐘後重試。"
+    IDS_PSW_SF_POLICY  "此電腦上的 Windows 原則不允許安裝。請聯絡您的 IT 部門。"
+    IDS_PSW_SF_STALE  "Windows 回報安裝已完成，但 Power PDF 仍載入版本 %s。請重新啟動電腦後重試。"
+    IDS_PSW_SF_NORESULT  "安裝未開始，例如因為 Power PDF 未完全關閉。請關閉 Power PDF 後重試。"
+    IDS_PSW_SF_CODE  "安裝以代碼 %s 結束。IT 部門可在 C:\\Windows\\Temp\\AddonStoreUpdate-*.log 中找到詳細資訊。"
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4129,6 +4255,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "管理者がアドインのインストールを無効にしています。IT 部門にお問い合わせください。"
     IDS_PS_RST_RESULT  "%s 個のアドインをインストールしました (全 %s 個)。読み込むために今すぐ Power PDF を再起動しますか?"
     IDS_PS_RST_NOT_INSTALLED  "次のアドインをインストールできませんでした:\n%s\n\n後で Add-on Store からインストールできます。"
+    IDS_PSW_SF_TEXT  "Add-on Store のバージョン %s への前回の更新はインストールされませんでした。%s"
+    IDS_PSW_SF_UAC  "Windows の確認がキャンセルされたか、このユーザー アカウントでは確認できません。もう一度実行して [はい] で確認するか、IT 部門に更新のインストールを依頼してください。"
+    IDS_PSW_SF_BUSY  "同時に別のインストールが実行されていました。数分後にもう一度お試しください。"
+    IDS_PSW_SF_POLICY  "このコンピューターの Windows ポリシーでインストールが許可されていません。IT 部門にお問い合わせください。"
+    IDS_PSW_SF_STALE  "Windows はインストールの完了を報告しましたが、Power PDF はまだバージョン %s を読み込んでいます。コンピューターを再起動してからもう一度お試しください。"
+    IDS_PSW_SF_NORESULT  "インストールが開始されませんでした。たとえば Power PDF が完全に終了していなかった可能性があります。Power PDF を終了してからもう一度お試しください。"
+    IDS_PSW_SF_CODE  "インストールはコード %s で終了しました。詳細は IT 部門が C:\\Windows\\Temp\\AddonStoreUpdate-*.log で確認できます。"
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4342,6 +4475,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "관리자가 추가 기능 설치를 사용하지 않도록 설정했습니다. IT 부서에 문의하십시오."
     IDS_PS_RST_RESULT  "추가 기능 %s개를 설치했습니다(전체 %s개). 로드하려면 지금 Power PDF를 다시 시작하시겠습니까?"
     IDS_PS_RST_NOT_INSTALLED  "다음 추가 기능을 설치할 수 없습니다.\n%s\n\n나중에 Add-on Store에서 설치할 수 있습니다."
+    IDS_PSW_SF_TEXT  "Add-on Store를 버전 %s(으)로 업데이트하는 마지막 작업이 설치되지 않았습니다. %s"
+    IDS_PSW_SF_UAC  "Windows 확인이 취소되었거나 이 사용자 계정으로는 확인할 수 없습니다. 다시 시도하여 [예]로 확인하거나 IT 부서에 업데이트 설치를 요청하십시오."
+    IDS_PSW_SF_BUSY  "동시에 다른 설치가 실행 중이었습니다. 몇 분 후에 다시 시도하십시오."
+    IDS_PSW_SF_POLICY  "이 컴퓨터의 Windows 정책에서 설치를 허용하지 않습니다. IT 부서에 문의하십시오."
+    IDS_PSW_SF_STALE  "Windows에서 설치가 완료되었다고 보고했지만 Power PDF는 여전히 버전 %s을(를) 로드합니다. 컴퓨터를 다시 시작한 후 다시 시도하십시오."
+    IDS_PSW_SF_NORESULT  "설치가 시작되지 않았습니다. 예를 들어 Power PDF가 완전히 종료되지 않았을 수 있습니다. Power PDF를 종료한 후 다시 시도하십시오."
+    IDS_PSW_SF_CODE  "설치가 코드 %s(으)로 종료되었습니다. IT 부서는 C:\\Windows\\Temp\\AddonStoreUpdate-*.log에서 자세한 내용을 확인할 수 있습니다."
 END
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4555,6 +4695,13 @@ BEGIN
     IDS_PS_RST_NO_INSTALL  "أوقف المسؤول تثبيت الوظائف الإضافية. يرجى التواصل مع قسم تقنية المعلومات."
     IDS_PS_RST_RESULT  "تم تثبيت %s من %s من الوظائف الإضافية. هل تريد إعادة تشغيل Power PDF الآن حتى يتم تحميلها؟"
     IDS_PS_RST_NOT_INSTALLED  "تعذر تثبيت هذه الوظائف الإضافية:\n%s\n\nيمكنك تثبيتها لاحقًا من Add-on Store."
+    IDS_PSW_SF_TEXT  "لم يتم تثبيت آخر تحديث لـ Add-on Store إلى الإصدار %s. %s"
+    IDS_PSW_SF_UAC  "تم إلغاء تأكيد Windows أو أنه غير ممكن باستخدام حساب المستخدم هذا. حاول مرة أخرى وأكّد بالضغط على نعم، أو اطلب من قسم تقنية المعلومات تثبيت التحديث."
+    IDS_PSW_SF_BUSY  "كان هناك تثبيت آخر قيد التشغيل في الوقت نفسه. حاول مرة أخرى بعد بضع دقائق."
+    IDS_PSW_SF_POLICY  "لا تسمح إحدى نُهج Windows على هذا الكمبيوتر بالتثبيت. يرجى التواصل مع قسم تقنية المعلومات."
+    IDS_PSW_SF_STALE  "أبلغ Windows عن اكتمال التثبيت، لكن Power PDF لا يزال يحمّل الإصدار %s. أعد تشغيل الكمبيوتر وحاول مرة أخرى."
+    IDS_PSW_SF_NORESULT  "لم يبدأ التثبيت، على سبيل المثال لأن Power PDF لم يُغلق بالكامل. أغلق Power PDF وحاول مرة أخرى."
+    IDS_PSW_SF_CODE  "انتهى التثبيت بالرمز %s. يجد قسم تقنية المعلومات التفاصيل في C:\\Windows\\Temp\\AddonStoreUpdate-*.log."
 END
 
 /////////////////////////////////////////////////////////////////////////////

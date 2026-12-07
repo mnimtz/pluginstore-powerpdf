@@ -187,6 +187,7 @@ a { color: var(--head); }
 <p>Con l’opzione <b>Avvisami una volta per ogni nuovo aggiornamento</b> attivata (impostazione predefinita), Power PDF chiede una sola volta per ogni nuovo aggiornamento: “Sono disponibili aggiornamenti: … Aprire ora l'Add-on Store?”. <b>Sì</b> apre la vista <b>Aggiornamenti disponibili</b>. L’avviso non compare di nuovo per lo stesso aggiornamento. Se è aperta una finestra di dialogo, l’avviso attende che venga chiusa.</p>
 <h2 id="updates-updating-the-add-on-store-itself">Aggiornare l’Add-on Store stesso</h2>
 <p>Quando c’è una nuova versione dello store, in alto compare la barra “È disponibile una nuova versione del Add-on Store: … (installata: …)” con <b>Aggiorna Add-on Store</b>. Il client scarica il pacchetto, controlla checksum e firma e chiede: “Power PDF viene chiuso per l'aggiornamento, …”. Dopo <b>Sì</b> Power PDF si chiude, la nuova installazione viene eseguita con una barra di avanzamento (una richiesta di autorizzazione dell’amministratore) nella lingua di Power PDF e Power PDF si riavvia da solo, anche se l’installazione è stata annullata.</p>
+<p>Se un aggiornamento dello store non è arrivato, al successivo avvio di Power PDF l’Add-on Store indica una volta il motivo, ad esempio “La conferma di Windows è stata annullata …” o “L’installazione è terminata con il codice …”. La barra e la vista Aggiornamenti mostrano lo stesso motivo accanto a <b>Aggiorna Add-on Store</b>. Se la nuova versione richiede un Power PDF più recente, lo store non la propone.</p>
 <h2 id="updates-hint-about-updates-for-power-pdf">Avviso sugli aggiornamenti di Power PDF</h2>
 <p>Quando gli amministratori dello store offrono un aggiornamento per la tua versione di Power PDF, in alto compare “È disponibile un aggiornamento di Power PDF: …”, con <b>Novità</b> (apre nel browser le note di rilascio ufficiali di Tungsten Automation) e <b>Nascondi</b> (fino alla prossima versione più recente). Lo store non può installare Power PDF: “L'aggiornamento viene installato dal reparto IT o da una persona con diritti di amministratore.” L’opzione relativa si trova nella pagina delle opzioni.</p>
 
@@ -239,7 +240,7 @@ a { color: var(--head); }
   <tr><td>Avvisami una volta per ogni nuovo aggiornamento</td><td>L’avviso unico descritto nel capitolo <a href="#updates">Aggiornamenti</a> (impostazione predefinita: attivato).</td></tr>
   <tr><td>Registrazione dettagliata</td><td>Scrive più dettagli in <code>%TEMP%\PluginStore.log</code>, per la risoluzione dei problemi.</td></tr>
 </table>
-<p>In basso è indicata la versione del client, ad esempio “Client Add-on Store versione 2.6.2”.</p>
+<p>In basso è indicata la versione del client, ad esempio “Client Add-on Store versione 2.6.3”.</p>
 
 <h1 id="links-from-the-website-manual-installation">Link dal sito web, installazione manuale</h1>
 <h2 id="links-from-the-website-manual-installation-install-in-power-pdf">“Installa in Power PDF”</h2>
@@ -305,7 +306,7 @@ a { color: var(--head); }
 <h2 id="for-administrators-privacy">Privacy</h2>
 <p>Il client non invia documenti né nomi di utenti o computer. Ogni richiesta trasmette dati tecnici al server dello store:</p>
 <ul>
-  <li>l’identificativo del programma con le versioni del client, di Power PDF e di Windows e l’architettura del processore, ad esempio <code>AddonStore-PowerPDF/2.6.2 (PowerPDF …; Windows …; x64)</code>;</li>
+  <li>l’identificativo del programma con le versioni del client, di Power PDF e di Windows e l’architettura del processore, ad esempio <code>AddonStore-PowerPDF/2.6.3 (PowerPDF …; Windows …; x64)</code>;</li>
   <li>la modalità di licenza di Power PDF (<code>cloud</code>, <code>serial</code> o <code>unknown</code>), in modo che lo store possa verificare se è consentito usarlo;</li>
   <li>solo con un codice cliente: i codici e un ID di installazione casuale di questo utente; il server ne conserva solo un valore di controllo per ogni fornitura.</li>
 </ul>
@@ -341,6 +342,7 @@ a { color: var(--head); }
   <tr><td>L'installazione e la rimozione dei componenti aggiuntivi sono disattivate dall'amministratore. È possibile consultare il catalogo.</td><td>Criterio <code>DisableInstall</code>.</td><td>Rivolgiti al reparto IT.</td></tr>
   <tr><td>È disponibile una nuova versione del Add-on Store: … (installata: …).</td><td>Aggiornamento automatico possibile.</td><td><b>Aggiorna Add-on Store</b>.</td></tr>
   <tr><td>Power PDF viene chiuso per l'aggiornamento, … Aggiornare ora?</td><td>Domanda prima dell’aggiornamento automatico.</td><td>Salva i documenti, <b>Sì</b>.</td></tr>
+  <tr><td>L'ultimo aggiornamento dell'Add-on Store alla versione … non è stato installato. …</td><td>L’ultimo aggiornamento automatico non è arrivato; segue il motivo.</td><td>Seguire l’indicazione; per un codice, il reparto IT legge <code>%WINDIR%\Temp\AddonStoreUpdate-&lt;id&gt;.log</code>.</td></tr>
   <tr><td>Il componente aggiuntivo “…” del sito web non è nel catalogo. …</td><td>Un link di un sito web indica un componente aggiuntivo che qui non viene offerto.</td><td>Controlla il canale beta o il codice cliente.</td></tr>
   <tr><td>Richiede Power PDF … o successivo</td><td>Il componente aggiuntivo richiede un Power PDF più recente.</td><td>Aggiorna Power PDF.</td></tr>
   <tr><td>Grazie per la valutazione. / Impossibile inviare la valutazione. …</td><td>Esito di una valutazione.</td><td>In caso di errore controlla la connessione e valuta di nuovo.</td></tr>
@@ -447,6 +449,7 @@ a { color: var(--head); }
 <h1 id="version-history">Cronologia delle versioni</h1>
 <table>
   <tr><th>Versione</th><th>Novità</th></tr>
+  <tr><td>2.6.3</td><td>Aggiornamenti dello store: se un aggiornamento dell'Add-on Store non è stato installato, ora al successivo avvio viene indicato una volta il motivo, ad esempio una conferma di Windows annullata, e il motivo compare accanto all'aggiornamento. Un aggiornamento che richiede un Power PDF più recente non viene più proposto.</td></tr>
   <tr><td>2.6.2</td><td>Ricerca: l'Add-on Store, il suo pulsante degli aggiornamenti e la guida dei componenti aggiuntivi si trovano ora anche tramite la casella di ricerca in alto a destra in Power PDF. Piccole correzioni per un funzionamento più stabile.</td></tr>
   <tr><td>2.6.1</td><td>Barra multifunzione: la scheda Guida mostra di nuovo una sola volta il pulsante degli aggiornamenti; le copie in eccesso scompaiono al prossimo avvio di Power PDF. La finestra dell'Add-on Store ora mostra la sua versione in basso.</td></tr>
   <tr><td>2.6.0</td><td>Aggiornamenti di Power PDF: l'Add-on Store ora indica una volta quali componenti aggiuntivi ha ripristinato. Gli amministratori possono disattivare il ripristino automatico o conservare solo l'elenco dei componenti aggiuntivi; l'Add-on Store propone allora di reinstallarli con una sola conferma.</td></tr>
@@ -482,6 +485,6 @@ a { color: var(--head); }
   <tr><td>0.5.0</td><td>Valutazioni, segnalazioni di problemi, schermate.</td></tr>
   <tr><td>0.4.0</td><td>Finestra moderna dello store.</td></tr>
 </table>
-<p>Add-on Store 2.6.2 · Tungsten Automation · Questo manuale descrive il client per Tungsten Power PDF.</p>
+<p>Add-on Store 2.6.3 · Tungsten Automation · Questo manuale descrive il client per Tungsten Power PDF.</p>
 </body>
 </html>

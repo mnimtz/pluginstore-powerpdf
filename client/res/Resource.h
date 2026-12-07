@@ -225,6 +225,14 @@
 #define IDS_PS_RST_NO_INSTALL     426
 #define IDS_PS_RST_RESULT         427
 #define IDS_PS_RST_NOT_INSTALLED  428
+// C2.6.3: the last self-update did not arrive (store/selfresult.h)
+#define IDS_PSW_SF_TEXT           429
+#define IDS_PSW_SF_UAC            430
+#define IDS_PSW_SF_BUSY           431
+#define IDS_PSW_SF_POLICY         432
+#define IDS_PSW_SF_STALE          433
+#define IDS_PSW_SF_NORESULT       434
+#define IDS_PSW_SF_CODE           435
 #define IDR_HELP_HTML           262   // C2.1.0: the central help page
 #define IDB_HELP                254
 #define IDB_HELP16              255

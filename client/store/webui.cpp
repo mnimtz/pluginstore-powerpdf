@@ -761,7 +761,7 @@ protected:
             if (e.id == kClientId)
             {
                 m_self = e;
-                m_hasSelfUpdate = !PSPolicyNoSelfUpdate() && !PSSelfUpdateBlockedBySerial() && PSCompareVersions(e.version, FP_VERSION_W) > 0;
+                m_hasSelfUpdate = PSSelfUpdateOffered(e);
                 continue;
             }
             if (_wcsicmp(e.zxtName.c_str(), L"PluginStore") == 0) continue;   // would replace the store client
@@ -823,7 +823,7 @@ protected:
         }
         if (m_hasSelfUpdate)
             j += L",\"self\":{\"version\":" + Json(m_self.version) + L",\"installed\":" + Json(FP_VERSION_W) +
-                 L",\"changelog\":" + Json(m_self.changelog) + L"}";
+                 L",\"changelog\":" + Json(m_self.changelog) + L",\"fail\":" + Json(PSSelfUpdateFailText()) + L"}";
         if (r.flag && !m_preselect.empty() && m_preselect != kClientId && m_preselect.compare(0, 2, L"::") != 0)   // C2.4.0: "::" = view or code word
         {
             j += L",\"select\":" + Json(m_preselect) + L",\"selectMissing\":" + Json(Fmt(IDS_PSD_LINK_NOTFOUND, m_preselect));

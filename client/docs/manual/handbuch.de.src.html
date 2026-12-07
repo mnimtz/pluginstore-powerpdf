@@ -202,6 +202,7 @@
 <p>Ist die Option <b>Einmal auf jedes neue Update hinweisen</b> an (Standard), fragt Power PDF bei einem neuen Update einmal „Es sind Updates verfügbar: … Add-on Store jetzt öffnen?“. <b>Ja</b> öffnet die Ansicht <b>Verfügbare Updates</b>. Zum selben Update kommt der Hinweis nicht noch einmal. Ist gerade ein Dialog offen, wartet der Hinweis, bis er geschlossen ist.</p>
 <h2>Den Add-on Store selbst aktualisieren</h2>
 <p>Gibt es eine neue Version des Store, steht oben die Leiste „Eine neue Version des Add-on Store ist verfügbar: … (installiert: …)“ mit <b>Add-on Store aktualisieren</b>. Der Client lädt das Paket, prüft Prüfsumme und Signatur und fragt: „Power PDF wird für das Update geschlossen, …“. Nach <b>Ja</b> schließt sich Power PDF, das neue Setup läuft mit Fortschrittsanzeige (eine Administrator-Abfrage) in der Sprache von Power PDF, und Power PDF startet danach von selbst wieder, auch wenn das Setup abgebrochen wurde.</p>
+<p>Ist ein Update des Store nicht angekommen, sagt Ihnen der Add-on Store beim nächsten Start von Power PDF einmal, warum, zum Beispiel „Die Windows-Bestätigung wurde abgebrochen …“ oder „Die Installation endete mit Code …“. Denselben Grund zeigen die Leiste und die Ansicht Updates neben <b>Add-on Store aktualisieren</b>. Braucht die neue Version ein neueres Power PDF, bietet der Store sie nicht an.</p>
 <h2>Hinweis auf Updates für Power PDF</h2>
 <p>Bieten die Administratoren des Store für Ihre Power-PDF-Version ein Update an, steht oben „Für Power PDF ist ein Update verfügbar: …“, mit <b>Was ist neu</b> (öffnet die offiziellen Versionshinweise von Tungsten Automation im Browser) und <b>Ausblenden</b> (bis zur nächsten neueren Version). Installieren kann der Store Power PDF nicht: „Das Update installiert Ihre IT oder eine Person mit Administratorrechten.“ Die Option dazu steht auf der Optionsseite.</p>
 
@@ -356,6 +357,7 @@
   <tr><td>Das Installieren und Entfernen von Add-ons ist von Ihrer IT abgeschaltet. Den Katalog können Sie ansehen.</td><td>Richtlinie <code>DisableInstall</code>.</td><td>An die IT wenden.</td></tr>
   <tr><td>Eine neue Version des Add-on Store ist verfügbar: … (installiert: …).</td><td>Selbst-Update möglich.</td><td><b>Add-on Store aktualisieren</b>.</td></tr>
   <tr><td>Power PDF wird für das Update geschlossen, … Jetzt aktualisieren?</td><td>Frage vor dem Selbst-Update.</td><td>Dokumente speichern, <b>Ja</b>.</td></tr>
+  <tr><td>Das letzte Update des Add-on Store auf Version … wurde nicht installiert. …</td><td>Das letzte Selbst-Update ist nicht angekommen; der Grund folgt.</td><td>Dem Hinweis folgen; bei einem Code liest die IT <code>%WINDIR%\Temp\AddonStoreUpdate-&lt;id&gt;.log</code>.</td></tr>
   <tr><td>Das Add-on „…“ von der Website ist nicht im Katalog. …</td><td>Ein Website-Link nennt ein Add-on, das hier nicht angeboten wird.</td><td>Beta-Kanal oder Kundencode prüfen.</td></tr>
   <tr><td>Benötigt Power PDF … oder neuer</td><td>Das Add-on braucht ein neueres Power PDF.</td><td>Power PDF aktualisieren.</td></tr>
   <tr><td>Danke für Ihre Bewertung. / Die Bewertung konnte nicht gesendet werden. …</td><td>Ergebnis einer Bewertung.</td><td>Bei Fehler Verbindung prüfen, erneut bewerten.</td></tr>
@@ -462,6 +464,7 @@
 <h1>19 Versionsgeschichte</h1>
 <table>
   <tr><th>Version</th><th>Was ist neu</th></tr>
+  <tr><td>2.6.3</td><td>Store-Updates: Konnte ein Update des Add-on Store nicht installiert werden, sagt er Ihnen jetzt beim nächsten Start einmal, warum, zum Beispiel wegen einer abgebrochenen Windows-Bestätigung, und zeigt den Grund beim Update an. Ein Update, das ein neueres Power PDF braucht, wird nicht mehr angeboten.</td></tr>
   <tr><td>2.6.2</td><td>Suche: Den Add-on Store, seinen Knopf für Updates und die Add-on-Hilfe finden Sie jetzt auch über das Suchfeld oben rechts in Power PDF. Kleine Korrekturen für einen stabileren Betrieb.</td></tr>
   <tr><td>2.6.1</td><td>Menüband: Im Register Hilfe steht der Knopf für Updates wieder nur einmal; doppelte Knöpfe verschwinden beim nächsten Start von Power PDF. Das Fenster des Add-on Store zeigt jetzt unten seine Version.</td></tr>
   <tr><td>2.6.0</td><td>Power PDF-Updates: Der Add-on Store sagt Ihnen jetzt einmal, welche Add-ons er wiederhergestellt hat. Administratoren können die automatische Wiederherstellung abschalten oder nur eine Liste der Add-ons aufheben; der Add-on Store bietet dann an, sie mit einer Bestätigung neu zu installieren.</td></tr>

@@ -107,7 +107,7 @@ protected:
             if (it->id == L"com.tungsten.pluginstore")
             {
                 m_self = *it;
-                m_selfUpdate = !PSPolicyNoSelfUpdate() && !PSSelfUpdateBlockedBySerial() && PSCompareVersions(it->version, FP_VERSION_W) > 0;
+                m_selfUpdate = PSSelfUpdateOffered(*it);
                 m_entries.erase(it);
                 break;
             }

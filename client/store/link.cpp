@@ -46,6 +46,7 @@ const UINT_PTR kSuspendTimer = 7;          // add-ons out of service (C2.3.0): 3
 const UINT WM_PS_SUSPENDED = WM_APP + 80;  // lParam = std::vector<PSSuspended>*
 const UINT_PTR kRestoreTimer = 8;          // restore notice of the update guard (C2.6.0): 8 s after start
 const UINT WM_PS_REINSTALLED = WM_APP + 81; // lParam for PSRestoreNoticeResult
+const UINT_PTR kSelfFailTimer = 9;         // the last self-update did not arrive (C2.6.3): 10 s after start, told once
 volatile LONG g_checkRunning = 0;
 
 // What the update check found (C1.7.0): every pending update as "id@version" and its display name.
@@ -83,7 +84,7 @@ DWORD WINAPI UpdateCheckThread(LPVOID p)
         {
             if (e.id == L"com.tungsten.pluginstore")
             {
-                if (!PSPolicyNoSelfUpdate() && !PSSelfUpdateBlockedBySerial() && PSCompareVersions(e.version, FP_VERSION_W) > 0)
+                if (PSSelfUpdateOffered(e))
                 { r->keys.push_back(e.id + L"@" + e.version); r->names.push_back(L"Add-on Store " + e.version); }
             }
             else if (!PSPolicyNoInstall() && !e.installedVersion.empty() && e.installedVersion != L"?" &&
@@ -323,6 +324,16 @@ LRESULT CALLBACK LinkWndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         PSRestoreNoticeShow(main, h, WM_PS_REINSTALLED);
         return 0;
     }
+    if (msg == WM_TIMER && wp == kSelfFailTimer)
+    {
+        KillTimer(h, kSelfFailTimer);
+        if (!PSSelfUpdateFailPending()) return 0;
+        HWND main = NULL;
+        EnumWindows(FindMain, (LPARAM)&main);
+        if (!main || !IsWindowEnabled(main) || PSStoreDialogOpen()) { SetTimer(h, kSelfFailTimer, 60 * 1000, NULL); return 0; }
+        PSSelfUpdateFailNotice(main);
+        return 0;
+    }
     if (msg == WM_PS_REINSTALLED)
     {
         HWND main = NULL;
@@ -386,6 +397,7 @@ void PSLinkInit()
     SetTimer(g_linkWnd, kSuspendTimer, 30000, NULL);
     SetTimer(g_linkWnd, kAccessTimer, 3000, NULL);
     SetTimer(g_linkWnd, kRestoreTimer, 8000, NULL);   // after the license check (3 s): PSStoreAllowed is known
+    SetTimer(g_linkWnd, kSelfFailTimer, 10000, NULL);  // after the restore notice, never both at once
 }
 
 void PSUpdateCheckSoon()

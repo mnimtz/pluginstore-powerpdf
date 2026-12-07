@@ -202,6 +202,7 @@
 <p>With the option <b>Notify me once about each new update</b> on (the default), Power PDF asks once for a new update: "Updates are available: … Open the Add-on Store now?". <b>Yes</b> opens the view <b>Available updates</b>. The notice does not come again for the same update. While a dialog is open, the notice waits until it is closed.</p>
 <h2>Updating the Add-on Store itself</h2>
 <p>When there is a new version of the store, the bar "A new version of the Add-on Store is available: … (installed: …)" appears at the top with <b>Update Add-on Store</b>. The client downloads the package, checks checksum and signature and asks: "Power PDF closes for the update, …". After <b>Yes</b> Power PDF closes, the new setup runs with a progress bar (one administrator prompt) in the language of Power PDF, and Power PDF starts again on its own, also when the setup was cancelled.</p>
+<p>If an update of the store did not arrive, the Add-on Store tells you once at the next start of Power PDF why, for example "The Windows confirmation was cancelled …" or "The installation ended with code …". The bar and the Updates view show the same reason next to <b>Update Add-on Store</b>. When the new version needs a newer Power PDF, the store does not offer it.</p>
 <h2>Hint about updates for Power PDF</h2>
 <p>When the store administrators offer an update for your Power PDF version, the top shows "An update for Power PDF is available: …", with <b>What's new</b> (opens Tungsten Automation's official release notes in the browser) and <b>Hide</b> (until the next newer version). The store cannot install Power PDF: "Your IT or a person with administrator rights installs the update." The option for this is on the options page.</p>
 
@@ -356,6 +357,7 @@
   <tr><td>Installing and removing add-ons is turned off by your administrator. You can browse the catalog.</td><td>Policy <code>DisableInstall</code>.</td><td>Contact IT.</td></tr>
   <tr><td>A new version of the Add-on Store is available: … (installed: …).</td><td>Self-update possible.</td><td><b>Update Add-on Store</b>.</td></tr>
   <tr><td>Power PDF closes for the update, … Update now?</td><td>Question before the self-update.</td><td>Save documents, <b>Yes</b>.</td></tr>
+  <tr><td>The last update of the Add-on Store to version … was not installed. …</td><td>The last self-update did not arrive; the reason follows.</td><td>Follow the hint; for a code, IT reads <code>%WINDIR%\Temp\AddonStoreUpdate-&lt;id&gt;.log</code>.</td></tr>
   <tr><td>The add-on “…” from the website is not in the catalog. …</td><td>A website link names an add-on not offered here.</td><td>Check beta channel or customer code.</td></tr>
   <tr><td>Requires Power PDF … or later</td><td>The add-on needs a newer Power PDF.</td><td>Update Power PDF.</td></tr>
   <tr><td>Thank you for your rating. / The rating could not be sent. …</td><td>Result of a rating.</td><td>On an error check the connection, rate again.</td></tr>
@@ -462,6 +464,7 @@
 <h1>19 Version history</h1>
 <table>
   <tr><th>Version</th><th>What's new</th></tr>
+  <tr><td>2.6.3</td><td>Store updates: when an update of the Add-on Store could not be installed, it now tells you once at the next start why, for example a cancelled Windows confirmation, and shows the reason next to the update. An update that needs a newer Power PDF is no longer offered.</td></tr>
   <tr><td>2.6.2</td><td>Search: the Add-on Store, its Updates button and the add-on help can now be found in the search box at the top right of Power PDF. Small fixes for more stable operation.</td></tr>
   <tr><td>2.6.1</td><td>Ribbon: the Help tab shows the button for updates only once again; extra copies disappear at the next start of Power PDF. The Add-on Store window now shows its version at the bottom.</td></tr>
   <tr><td>2.6.0</td><td>Power PDF updates: the Add-on Store now tells you once which add-ons it put back. Administrators can switch the automatic restore off, or keep only a list of the add-ons; the Add-on Store then offers to install them again with one confirmation.</td></tr>

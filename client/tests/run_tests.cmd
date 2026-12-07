@@ -41,6 +41,9 @@ cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%
 rem C2.1.0: the help window from a modal dialog of an add-on (no owner, usable, does not block the dialog)
 cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%out\\" /Fe"%HERE%out\modal_owner_test.exe" "%HERE%modal_owner_test.cpp" user32.lib || exit /b 1
 "%HERE%out\modal_owner_test.exe" || exit /b 1
+rem C2.6.3: why the last self-update did not arrive (result of the helper, told once)
+cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%out\\" /Fe"%HERE%out\selfresult_tests.exe" "%HERE%selfresult_tests.cpp" || exit /b 1
+"%HERE%out\selfresult_tests.exe" || exit /b 1
 rem C2.1.0: the "Help" group on the shared tab of the user layout
 cl /nologo /EHsc /std:c++17 /W4 /WX /permissive- /DUNICODE /D_UNICODE /Fo"%HERE%out\\" /Fe"%HERE%out\layout_help_test.exe" "%HERE%layout_help_test.cpp" advapi32.lib || exit /b 1
 "%HERE%out\layout_help_test.exe" || exit /b 1

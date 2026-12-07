@@ -13,6 +13,10 @@
 #include "manualentry.h"
 #include "loc.h"
 #include "Resource.h"
+#include "access.h"
+#include "hostversion.h"
+#include "selfresult.h"
+#include "version.h"
 #include <bcrypt.h>
 #include <shellapi.h>
 #include <wincrypt.h>
@@ -23,6 +27,13 @@
 #pragma comment(lib, "crypt32.lib")
 
 extern "C" HINSTANCE gHINSTANCE;
+
+namespace {
+// C2.6.3, HKCU kPSRegKey: the self-update in flight and its outcome (selfresult.h)
+const wchar_t* kSelfTarget = L"SelfUpdateTarget";
+const wchar_t* kSelfResult = L"SelfUpdateResult";
+const wchar_t* kSelfNoticed = L"SelfUpdateNoticed";
+}
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -640,13 +651,24 @@ std::wstring PSSelfUpdateScript(const std::wstring& ppak, const std::wstring& sh
         L"exit $rc\r\n";
     return HelperPrologue(L"SelfUpdate", L"Power PDF still running after 15 min, update not installed") +
         L"$ppak = " + PsQuote(ppak) + L"\r\n" +
+        // C2.6.3: the result for the next start of the client (HKCU, this user): exit code of the elevated
+        // step, or the Win32 code of the elevation that did not happen (1223 = confirmation cancelled)
+        L"$rk = " + PsQuote(std::wstring(L"HKCU:\\") + kPSRegKey) + L"\r\n" +
+        // A Verb-Noun name: a one-letter "R" would run the built-in alias of Invoke-History instead.
+        L"function Set-UpdateResult($v) { try { New-ItemProperty -LiteralPath $rk -Name 'SelfUpdateResult' -Value ([string]$v) -PropertyType String -Force | Out-Null } catch { L ('result not stored: ' + $_.Exception.Message) } }\r\n" +
         L"$ps = Join-Path ([Environment]::GetFolderPath('System')) 'WindowsPowerShell\\v1.0\\powershell.exe'\r\n" +
         L"try {\r\n" +
         L"  L 'installing the update (one administrator confirmation)'\r\n" +
         L"  $p = Start-Process -FilePath $ps -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList " +
             PsQuote(EncodedArgs(elevated)) + L"\r\n" +
-        L"  L ('update step exit code ' + $p.ExitCode + ' (0 = ok, 3010 = ok, 1602 = cancelled, 9 = hash changed, 8 = no MSI)')\r\n" +
-        L"} catch { L ('update not installed: ' + $_.Exception.Message) }\r\n" +
+        L"  L ('update step exit code ' + $p.ExitCode + ' (0 = ok, 3010 = ok, 1602 = cancelled, 1603 = setup error, 9 = hash changed, 8 = no MSI)')\r\n" +
+        L"  Set-UpdateResult $p.ExitCode\r\n" +
+        L"} catch {\r\n" +
+        L"  L ('update not installed: ' + $_.Exception.Message)\r\n" +
+        L"  $c = 'x'; $x = $_.Exception\r\n" +
+        L"  while ($x) { if ($x.NativeErrorCode) { $c = $x.NativeErrorCode; break }; $x = $x.InnerException }\r\n" +
+        L"  Set-UpdateResult $c\r\n" +
+        L"}\r\n" +
         L"Remove-Item -LiteralPath $ppak -Force -ErrorAction SilentlyContinue\r\n" +
         L"if (-not (Get-Process -Name PowerPDF -ErrorAction SilentlyContinue)) {\r\n" +
         L"  Start-Sleep -Seconds 2\r\n" +
@@ -696,13 +718,84 @@ int PSSelfUpdateFinish(const PSCatalogEntry& e, const std::wstring& ppak, HWND o
         return 5;
     }
 
+    // C2.6.3: what this attempt wants; the helper adds the result (SelfUpdateResult), the next start compares
+    const std::wstring target = psself::SafeVersion(e.version);
+    RegDeleteKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfResult);
+    RegSetKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfTarget, REG_SZ, target.c_str(), (DWORD)((target.size() + 1) * sizeof(wchar_t)));
+
     int result = 4;
     if (LaunchHelper(PSSelfUpdateScript(ppak, e.sha256), L"self-update"))
         result = 0;
     else
+    {
         DeleteFileW(ppak.c_str());
+        RegDeleteKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfTarget);   // nothing started: nothing to report later
+    }
     FPLogW(L"[Store] self-update to %s -> %d", e.version.c_str(), result);
     return result;
+}
+
+// ---------------------------------------------------------------------------
+// C2.6.3: offer and outcome of the self-update
+// ---------------------------------------------------------------------------
+
+bool PSSelfUpdateOffered(const PSCatalogEntry& e)
+{
+    if (PSPolicyNoSelfUpdate() || PSSelfUpdateBlockedBySerial()) return false;
+    if (PSCompareVersions(e.version, FP_VERSION_W) <= 0) return false;
+    // the new client's setup refuses a Power PDF older than its minimum: offering it would only fail again
+    return !psself::HostTooOld(PSHostVersion(), e.minHost, PSCompareVersions);
+}
+
+static std::wstring ReadUserValue(const wchar_t* name)
+{
+    wchar_t buf[64] = { 0 };
+    DWORD sz = sizeof(buf);
+    if (RegGetValueW(HKEY_CURRENT_USER, kPSRegKey, name, RRF_RT_REG_SZ, NULL, buf, &sz) != ERROR_SUCCESS) return L"";
+    return buf;
+}
+
+std::wstring PSSelfUpdateFailText()
+{
+    const std::wstring target = psself::SafeVersion(ReadUserValue(kSelfTarget));
+    if (target.empty()) return L"";
+    if (PSCompareVersions(FP_VERSION_W, target) >= 0)
+    {
+        // arrived: forget the attempt
+        RegDeleteKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfTarget);
+        RegDeleteKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfResult);
+        RegDeleteKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfNoticed);
+        return L"";
+    }
+    const std::wstring raw = ReadUserValue(kSelfResult);
+    std::wstring why;
+    switch (psself::Classify(raw))
+    {
+    case psself::Reason::Uac:      why = FPLoc(IDS_PSW_SF_UAC); break;
+    case psself::Reason::Busy:     why = FPLoc(IDS_PSW_SF_BUSY); break;
+    case psself::Reason::Policy:   why = FPLoc(IDS_PSW_SF_POLICY); break;
+    case psself::Reason::Stale:    why = FPLocFormat(IDS_PSW_SF_STALE, { FP_VERSION_W }); break;
+    case psself::Reason::NoResult: why = FPLoc(IDS_PSW_SF_NORESULT); break;
+    default:                       why = FPLocFormat(IDS_PSW_SF_CODE, { psself::SafeCode(raw) }); break;
+    }
+    return FPLocFormat(IDS_PSW_SF_TEXT, { target, why });
+}
+
+bool PSSelfUpdateFailPending()
+{
+    if (PSSelfUpdateFailText().empty()) return false;
+    return ReadUserValue(kSelfNoticed) != psself::NoticeKey(ReadUserValue(kSelfTarget), ReadUserValue(kSelfResult));
+}
+
+bool PSSelfUpdateFailNotice(HWND owner)
+{
+    if (!PSSelfUpdateFailPending()) return false;   // nothing to tell, or told once for this attempt already
+    const std::wstring text = PSSelfUpdateFailText();
+    const std::wstring key = psself::NoticeKey(ReadUserValue(kSelfTarget), ReadUserValue(kSelfResult));
+    RegSetKeyValueW(HKEY_CURRENT_USER, kPSRegKey, kSelfNoticed, REG_SZ, key.c_str(), (DWORD)((key.size() + 1) * sizeof(wchar_t)));
+    FPLogW(L"[Store] self-update did not arrive: %s", key.c_str());
+    FPMessageBox(owner, text.c_str(), FPLoc(IDS_PSD_TITLE).c_str(), MB_OK | MB_ICONWARNING);
+    return true;
 }
 
 std::vector<PSInstalledAddon> PSListInstalledAddons(const std::wstring& lang)

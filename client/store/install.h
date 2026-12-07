@@ -81,6 +81,18 @@ int PSSelfUpdate(const PSCatalogEntry& e, HWND owner);
 int PSSelfUpdateDownload(const PSCatalogEntry& e, std::wstring& ppak);
 int PSSelfUpdateFinish(const PSCatalogEntry& e, const std::wstring& ppak, HWND owner);
 
+// C2.6.3: the catalog's client entry is offered as an update here: newer than this client, not
+// switched off by policy or serial licence, and the Power PDF fix pack is not older than the new
+// client's minimum (its setup would refuse it at every attempt).
+bool PSSelfUpdateOffered(const PSCatalogEntry& e);
+// C2.6.3: the last self-update did not arrive: "The last update to version 2.6.2 was not installed.
+// <reason>" from the helper's result in HKCU, else empty (and the record is cleared once it arrived).
+std::wstring PSSelfUpdateFailText();
+// The same text once per attempt as a message box (UI thread); true when shown.
+bool PSSelfUpdateFailNotice(HWND owner);
+// There is such a text and it was not told yet for this attempt.
+bool PSSelfUpdateFailPending();
+
 // The self-update helper script (PowerShell) for a downloaded package; used by
 // PSSelfUpdate, separate so it can be tested without a download.
 std::wstring PSSelfUpdateScript(const std::wstring& ppak, const std::wstring& sha256);
