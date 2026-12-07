@@ -388,8 +388,12 @@ public static class ApiEndpoints
                 if (!storeAllowed) items.RemoveAll(i => i.Id != SubmissionService.ClientPackageId);
                 // S1.17.3: setup refuses Power PDF with a serial number (C1.9.6); offering the update there made clients
                 // up to 1.9.5 ask for it at every start and fail every time
-                if (StoreAccess.ModeOf(ctx) == "serial" && Services.UsageService.Classify(ctx).Source == "client")
+                var caller = Services.UsageService.Classify(ctx);
+                if (StoreAccess.ModeOf(ctx) == "serial" && caller.Source == "client")
                     items.RemoveAll(i => i.Id == SubmissionService.ClientPackageId && new Validation.SemVerComparer().Compare(i.Version, "1.9.6") >= 0);
+                // S2.8.14: nor to a Power PDF older than the new client needs: its setup would refuse it at every attempt
+                if (caller.Source == "client")
+                    items.RemoveAll(i => i.Id == SubmissionService.ClientPackageId && Services.ClientOffer.HostTooOld(caller.HostVersion, i.MinHost));
                 var tests = storeAllowed ? await customers.TestGrantsAsync(ctx) : new();   // the developer's test code (S1.6.0)
                 // a customer whose catalog is limited to its deliveries (S1.12.0): only the store client stays public
                 if (storeAllowed && await customers.IsRestrictedAsync(ctx)) items.RemoveAll(i => i.Id != SubmissionService.ClientPackageId);
