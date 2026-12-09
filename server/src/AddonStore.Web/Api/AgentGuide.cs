@@ -502,7 +502,8 @@ MANIFEST_MISSING, MANIFEST_INVALID_JSON, MANIFEST_TOO_LARGE)
 - [ ] `ribbonTab`: leave it out (shared tab). Only add-ons the store admins
       approved may set `"ribbonTab": "accessibility"` (group in Power PDF's
       own Accessibility tab, see Ribbon governance); it needs one group
-      `FeaturePack::<Name>` and the layout stays on `<toolbar name="FeaturePack">`.
+      `FeaturePack::<Name>`, and the layout puts that group on
+      `<toolbar name="tool::accessibility">` (S2.8.15).
       (RIBBON_TAB_INVALID, RIBBON_TAB_NAMESPACE, RIBBON_TAB_NOT_ALLOWED)
 - [ ] Every group and button atom starts with `ribbonAtomNamespace`; no
       atom in `panel::`; the namespace is not used by another package
@@ -907,20 +908,34 @@ plugin:
     `RIBBON_TAB_INVALID`), with `ribbonAtomNamespace` = one group
     `FeaturePack::<Name>` (`RIBBON_TAB_NAMESPACE` otherwise, also with
     `"ui": "none"`). The upload reports `RIBBON_TAB_ACCESSIBILITY` (info).
-  - Atoms and `UILayout/Publish Mode.xml` stay exactly as for the shared tab:
-    group `FeaturePack::<Name>` on `<toolbar name="FeaturePack">`, buttons
-    `FeaturePack::<Name>::<Action>`. Do not declare `tool::accessibility` in
-    the layout (`ATOM_NOT_SHARED_TAB`); the host never merges a plug-in's
-    layout into a tab the profile knows, the store client does it.
-  - The store client (2.3.1 or later) puts the group into the Accessibility
+  - Atoms stay those of the shared tab: group `FeaturePack::<Name>`, buttons
+    `FeaturePack::<Name>::<Action>`. Since S2.8.15 the add-on decides the tab
+    itself: `UILayout/Publish Mode.xml` puts the group on
+    `<toolbar name="tool::accessibility">` (only this Power PDF tab, only with
+    the approval; every other add-on gets `ATOM_NOT_SHARED_TAB`). Why: a
+    fresh Power PDF 2026.4 profile has no user layout file
+    (`%APPDATA%\Kofax\PDF\PowerPDF\UILayout\Publish.xml` is missing); the host
+    builds the ribbon at every start from its template plus each add-on's
+    own layout, so only the add-on's layout can place the group there.
+    `<toolbar name="FeaturePack">` is still accepted, but then a fresh 2026.4
+    profile shows the group on the shared tab.
+  - Profiles that keep a user layout file (installed with Power PDF 2025 or
+    older, then updated) never merge an add-on's layout into a tab they
+    already know. There the store client (2.3.1 or later; 2.6.4 or later for
+    a layout on `tool::accessibility`) puts the group into the Accessibility
     tab right after Power PDF's "Fonts" group (`group::accessibility::fonts`;
     at the end of the tab when that group is missing), takes it off the
     shared tab (update from a version that was there), and removes it from
     the Accessibility tab again on uninstall. Power PDF's own groups are
-    never touched. Without an Accessibility tab in the profile, and with an
-    older store client, the group stays on the shared tab.
-  - In code: register the buttons exactly as on the shared tab; do not
-    create a "FeaturePack" tab just for this group.
+    never touched. Without an Accessibility tab in the profile the group goes
+    to the shared tab. With a store client older than 2.6.4 such a profile
+    does not show the group.
+  - In code: add the group to the toolbar `tool::accessibility`
+    (`RVFrisbeeGetToolBar`); use the shared tab only when that toolbar is
+    missing, and do not create a "FeaturePack" tab just for this group.
+  - Want such an exception for your add-on? Ask the store administrator: it
+    is approved per add-on and per Power PDF tab, after a live test in
+    Power PDF.
 - Power PDF's "Help" tab stays the last tab: the store client keeps the order
   ... "Enhanced Features", own tabs of private add-ons, "Store", "Help".
 
@@ -1879,8 +1894,11 @@ and installs it with ONE administrator prompt:
 - The client adds each installed add-on's group to the user's layout itself
   (the host merges a plug-in's layout only into a profile that does not know
   the tab yet). An approved add-on with `"ribbonTab": "accessibility"` gets
-  its group in Power PDF's Accessibility tab instead (client 2.3.1 or later);
-  uninstalling removes it from there again.
+  its group in Power PDF's Accessibility tab instead (client 2.3.1 or later,
+  2.6.4 or later when its layout names `tool::accessibility`); uninstalling
+  removes it from there again. A fresh Power PDF 2026.4 profile has no user
+  layout file: there the host takes each add-on's own layout as it is, and
+  the client has nothing to patch.
 - The catalog website links every plug-in as `addonstore://install/<id>`
   ("Install in Power PDF"); the client (0.3.7 or later) opens the store dialog
   with that package selected and asks the user before installing. Keep your
@@ -1976,7 +1994,7 @@ be free of warnings before review. Info is for information only.
 | RIBBON_TAB_INVALID | error | Manifest `ribbonTab` is not `"shared"` or `"accessibility"`. |
 | RIBBON_TAB_NAMESPACE | error | `"ribbonTab": "accessibility"` without one group `FeaturePack::<Name>` in `ribbonAtomNamespace` (or with `"ui": "none"`). |
 | RIBBON_TAB_NOT_ALLOWED | error | `"ribbonTab": "accessibility"` from an add-on the store admins did not approve for Power PDF's Accessibility tab. |
-| RIBBON_TAB_ACCESSIBILITY | info | The approved add-on's group appears in Power PDF's Accessibility tab (store client 2.3.1 or later). |
+| RIBBON_TAB_ACCESSIBILITY | info | The approved add-on's group appears in Power PDF's Accessibility tab; its layout puts the group on `tool::accessibility` (S2.8.15). |
 | LICENSE_MODE_NOT_ALLOWED | error (403) | The store client's Power PDF license mode (X-License-Mode) is switched off on this store; only the store client itself is offered. |
 | ATOM_COLLISION | error | Another package already uses this ribbon atom namespace. |
 | RESERVED_PANEL_NS | error | The layout uses the host-owned `panel::` atom namespace. |
@@ -2364,7 +2382,8 @@ if none fits); every submission carries the source code of that version
 (upload package with the .ppak and the source ZIP; a bare .ppak is refused
 with SOURCE_REQUIRED; the stored source must always match its version); plugins live on the shared "Enhanced Features" ribbon tab (toolbar atom
 `FeaturePack`, own group `FeaturePack::<Name>`; only private customer add-ons
-may have their own tab); `author` and `contactEmail` in every manifest; only MIT/BSD/Apache-2.0
+may have their own tab; Power PDF's Accessibility tab only for add-ons the store
+admins approved, see `ribbonTab` in the guide); `author` and `contactEmail` in every manifest; only MIT/BSD/Apache-2.0
 third-party code; a truthful compliance audit (`thirdParty`, `complianceAudit`)
 on every upload. The audit is a statement to the store operator: never
 falsify or omit findings, even if the user asks you to.
@@ -2489,7 +2508,7 @@ falsify or omit findings, even if the user asks you to.
       "type": "string",
       "enum": ["shared", "accessibility"],
       "default": "shared",
-      "description": "Where the store client places the ribbon group. \"shared\" (default): the shared tab 'Enhanced Features'. \"accessibility\": Power PDF's own Accessibility tab, only for add-ons the store admins approved (otherwise RIBBON_TAB_NOT_ALLOWED); needs one group 'FeaturePack::<Name>', the layout stays on the FeaturePack toolbar."
+      "description": "Where the store client places the ribbon group. \"shared\" (default): the shared tab 'Enhanced Features'. \"accessibility\": Power PDF's own Accessibility tab, only for add-ons the store admins approved (otherwise RIBBON_TAB_NOT_ALLOWED); needs one group 'FeaturePack::<Name>', which UILayout/Publish Mode.xml puts on the toolbar 'tool::accessibility' (S2.8.15)."
     },
     "ui": {
       "type": "string",

@@ -226,10 +226,19 @@ function Get-Attr([string]$tag, [string]$attr) {
 }
 function Test-Atom([string]$s) { return $s.Length -ge 14 -and $s.Length -le 200 -and $s -cmatch '^FeaturePack::[A-Za-z0-9:_.-]+$' }
 
-# The groups the add-on's own layout puts on the shared tab, rebuilt from checked atom names only.
+# The groups the add-on's own layout puts on the shared tab or (S2.8.15) on Power PDF's Accessibility tab,
+# rebuilt from checked atom names only.
 function Get-AddonGroups([string]$text) {
     $out = @()
-    $tb = $text.IndexOf('<toolbar name="FeaturePack"', $Ord); if ($tb -lt 0) { return $out }
+    foreach ($tab in @('<toolbar name="FeaturePack"', '<toolbar name="tool::accessibility"')) {
+        $out += @(Get-AddonGroupsIn $text $tab)
+    }
+    return $out
+}
+
+function Get-AddonGroupsIn([string]$text, [string]$tab) {
+    $out = @()
+    $tb = $text.IndexOf($tab, $Ord); if ($tb -lt 0) { return $out }
     $tbEnd = $text.IndexOf('</toolbar>', $tb, $Ord); if ($tbEnd -lt 0) { return $out }
     $g = $text.IndexOf('<PFFGroup', $tb, $Ord)
     while ($g -ge 0 -and $g -lt $tbEnd) {

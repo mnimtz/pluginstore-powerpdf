@@ -73,6 +73,9 @@ public class PackageValidator
 
     /// <summary>S2.8.3: add-ons whose ribbon group may sit in Power PDF's own "Accessibility" tab
     /// (toolbar tool::accessibility) instead of the shared tab. An exception Marcus approved per add-on.</summary>
+    /// <summary>S2.8.15: toolbar atom of Power PDF's own "Accessibility" tab.</summary>
+    internal const string AccessibilityToolbar = "tool::accessibility";
+
     internal static readonly HashSet<string> AccessibilityTabAllowList = new(StringComparer.Ordinal)
     {
         "com.tungsten.accessibilityreview",
@@ -97,7 +100,7 @@ public class PackageValidator
             || atomNamespace.IndexOf("::", "FeaturePack::".Length, StringComparison.Ordinal) >= 0)
         {
             report.Error("RIBBON_TAB_NAMESPACE", "\"ribbonTab\": \"accessibility\" needs one ribbon group 'FeaturePack::<Name>'.",
-                "Set \"ribbonAtomNamespace\": \"FeaturePack::<Name>\" and ship the group in UILayout/Publish Mode.xml on <toolbar name=\"FeaturePack\">; the store client moves it into the Accessibility tab.");
+                "Set \"ribbonAtomNamespace\": \"FeaturePack::<Name>\" and ship the group in UILayout/Publish Mode.xml on <toolbar name=\"tool::accessibility\">.");
             return "shared";
         }
         if (!AccessibilityTabAllowList.Contains(packageId))
@@ -107,7 +110,7 @@ public class PackageValidator
             return "shared";
         }
         report.Info("RIBBON_TAB_ACCESSIBILITY", $"The group '{atomNamespace}' appears in Power PDF's tab 'Accessibility' (approved exception).",
-            "Keep the group on <toolbar name=\"FeaturePack\"> in Publish Mode.xml: store clients from 2.3.1 on move it into the Accessibility tab, older ones show it on the shared tab.");
+            "Put the group on <toolbar name=\"tool::accessibility\"> in Publish Mode.xml (S2.8.15): a fresh Power PDF 2026.4 profile takes it from there, store clients from 2.6.4 on also place it where a profile keeps an older user layout. <toolbar name=\"FeaturePack\"> is still accepted (store clients from 2.3.1 move it), but a fresh 2026.4 profile then shows the group on the shared tab.");
         return "accessibility";
     }
 
@@ -583,7 +586,7 @@ public class PackageValidator
                 CheckLicenses(report, zip);
                 CheckThirdParty(report, zip, root);
                 if (manifest.NoUi) CheckNoUiLayout(report, zip);
-                else CheckUiLayout(report, zip, manifest.AtomNamespace, manifest.Id, manifest.OwnTab);
+                else CheckUiLayout(report, zip, manifest.AtomNamespace, manifest.Id, manifest.OwnTab, manifest.RibbonTab == "accessibility");
                 CheckDocs(report, zip);
                 if (manifest.Id.Length > 0) CheckHelp(report, zip, manifest);   // S2.7.0
             }
@@ -1946,7 +1949,7 @@ public class PackageValidator
                 "Remove the UILayout folder, or set \"ui\": \"ribbon\" when the add-on has buttons.");
     }
 
-    private void CheckUiLayout(ValidationReport report, ZipArchive zip, string atomNamespace, string packageId = "", bool ownTab = false)
+    internal void CheckUiLayout(ValidationReport report, ZipArchive zip, string atomNamespace, string packageId = "", bool ownTab = false, bool accessTab = false)
     {
         var layoutEntries = zip.Entries
             .Where(e => e.FullName.Replace('\\', '/').StartsWith("UILayout/", StringComparison.OrdinalIgnoreCase) && !e.FullName.EndsWith('/'))
@@ -1982,6 +1985,9 @@ public class PackageValidator
                 // its own tab, named like its namespace (S1.0.6; public/private is decided against the catalog)
                 var name = tb.Groups[1].Value;
                 if (name == "FeaturePack" || (packageId == "com.tungsten.pluginstore" && name == "AddonStore")) continue;
+                // S2.8.15: an approved "ribbonTab": "accessibility" add-on names Power PDF's tab itself (a fresh
+                // Power PDF 2026.4 profile has no user layout and takes the add-on's layout as it is)
+                if (accessTab && name == AccessibilityToolbar) continue;
                 if (ownTab && name == TabOf(atomNamespace)) continue;
                 report.Error(ownTab ? "OWN_TAB_NAME" : "ATOM_NOT_SHARED_TAB",
                     ownTab ? $"{publish.FullName} declares the ribbon tab '{name}', but ribbonAtomNamespace is '{atomNamespace}'."
@@ -2001,6 +2007,7 @@ public class PackageValidator
                 {
                     var atom = m.Groups[1].Value;
                     if (atom == "FeaturePack" || atom == atomNamespace || atom.StartsWith(atomNamespace + "::", StringComparison.Ordinal)) continue;
+                    if (accessTab && atom == AccessibilityToolbar) continue;   // S2.8.15
                     if (!atom.Contains("::")) continue;   // element names such as layout modes, not atoms
                     foreign.Add(atom);
                 }

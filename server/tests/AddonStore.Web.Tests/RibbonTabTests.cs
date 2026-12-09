@@ -94,6 +94,41 @@ public class RibbonTabTests
         Assert.Equal(new[] { "RIBBON_TAB_NAMESPACE" }, Codes(report));
     }
 
+    // S2.8.15: the approved add-on may name Power PDF's tab in its own layout (a fresh Power PDF 2026.4
+    // profile has no user layout and takes the add-on's layout as it is); every other add-on may not
+    private static string[] LayoutCodes(string toolbar, bool accessTab)
+    {
+        var xml = "<?xml version=\"1.0\" ?><GaaihoLayout name=\"Publish\" type=\"ZeonUILayout\" mode=\"10\" version=\"1\"><Frisbee><Top>" +
+                  $"<toolbar name=\"{toolbar}\"><PFFGroup name=\"FeaturePack::AccessibilityReview\" GroupType=\"PFFTitleBlock\">" +
+                  "<PFFButton name=\"FeaturePack::AccessibilityReview::Panel\" IconMode=\"4\"/></PFFGroup></toolbar></Top></Frisbee></GaaihoLayout>";
+        using var ms = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, true))
+        {
+            var e = zip.CreateEntry("UILayout/Publish Mode.xml");
+            using var w = new StreamWriter(e.Open());
+            w.Write(xml);
+        }
+        ms.Position = 0;
+        using var read = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Read);
+        var report = new ValidationReport();
+        new PackageValidator(null!).CheckUiLayout(report, read, "FeaturePack::AccessibilityReview", Allowed, false, accessTab);
+        return Codes(report);
+    }
+
+    [Fact]
+    public void Approved_add_on_may_name_the_accessibility_tab_in_its_layout()
+    {
+        var ok = LayoutCodes("tool::accessibility", accessTab: true);
+        Assert.DoesNotContain("ATOM_NOT_SHARED_TAB", ok);
+        Assert.DoesNotContain("ATOM_OUTSIDE_NAMESPACE", ok);
+        Assert.DoesNotContain("ATOM_NOT_SHARED_TAB", LayoutCodes("FeaturePack", accessTab: true));   // the old form stays accepted
+
+        var refused = LayoutCodes("tool::accessibility", accessTab: false);
+        Assert.Contains("ATOM_NOT_SHARED_TAB", refused);
+        Assert.Contains("ATOM_OUTSIDE_NAMESPACE", refused);
+        Assert.Contains("ATOM_NOT_SHARED_TAB", LayoutCodes("tool::security", accessTab: true));   // only that one tab
+    }
+
     [Fact]
     public void Allow_list_holds_only_the_approved_add_on()
     {
