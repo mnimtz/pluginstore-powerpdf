@@ -82,7 +82,7 @@ a { color: var(--head); }
   <li>Read the license, tick <b>I accept the license</b> and choose <b>Install</b>. Windows asks once for administrator rights.</li>
   <li>Start Power PDF. The ribbon shows the <b>Store</b> tab with the <b>Add-on Store</b> button.</li>
 </ol>
-<p>The setup finds Power PDF by itself (through <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, else through App Paths) and installs into its <code>bin\Plug-Ins</code> folder. When Power PDF is still running, the setup offers to close it and start it again afterwards. The setup comes in all 21 languages of Power PDF; Windows picks the user's language.</p>
+<p>The setup finds Power PDF by itself (through <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, else through App Paths) and installs into its <code>bin\Plug-Ins</code> folder. When Power PDF is still running, the setup offers to close it and start it again afterwards. The setup comes in all 21 languages of Power PDF; Started by hand it shows its dialogs in English, with <code>TRANSFORMS=:&lt;LCID&gt;</code> in another language; the update from the store picks Power PDF's language.</p>
 <h2 id="requirements-and-installation-removing-it">Removing it</h2>
 <p>Remove <b>Add-on Store for Tungsten Power PDF</b> under Windows Settings, Apps, Installed apps. The setup removes only the store's own files; add-ons you installed stay in Power PDF. Remove them in the store window first if you no longer need them.</p>
 
@@ -240,7 +240,7 @@ a { color: var(--head); }
   <tr><td>Notify me once about each new update</td><td>The one-time notice from chapter <a href="#updates">Updates</a> (default: on).</td></tr>
   <tr><td>Verbose logging</td><td>Writes more details to <code>%TEMP%\PluginStore.log</code>, for troubleshooting.</td></tr>
 </table>
-<p>At the bottom is the version of the client, for example "Add-on Store client version 2.6.4".</p>
+<p>At the bottom is the version of the client, for example "Add-on Store client version 2.6.5".</p>
 
 <h1 id="links-from-the-website-manual-installation">Links from the website, manual installation</h1>
 <h2 id="links-from-the-website-manual-installation-install-in-power-pdf">"Install in Power PDF"</h2>
@@ -306,7 +306,7 @@ a { color: var(--head); }
 <h2 id="for-administrators-privacy">Privacy</h2>
 <p>The client sends no documents and no names of users or computers. Every request carries technical data to the store server:</p>
 <ul>
-  <li>the program identifier with the versions of client, Power PDF and Windows and the processor architecture, for example <code>AddonStore-PowerPDF/2.6.4 (PowerPDF …; Windows …; x64)</code>;</li>
+  <li>the program identifier with the versions of client, Power PDF and Windows and the processor architecture, for example <code>AddonStore-PowerPDF/2.6.5 (PowerPDF …; Windows …; x64)</code>;</li>
   <li>the license mode of Power PDF (<code>cloud</code>, <code>serial</code> or <code>unknown</code>), so the store can check whether it may be used;</li>
   <li>only with a customer code: the codes and a random installation id of this user; the server stores only a check value of it per delivery.</li>
 </ul>
@@ -449,6 +449,7 @@ a { color: var(--head); }
 <h1 id="version-history">Version history</h1>
 <table>
   <tr><th>Version</th><th>What's new</th></tr>
+  <tr><td>2.6.5</td><td>Updating the Add-on Store works again when Windows and Power PDF use the same language, for example German. Before, the update stopped with code 1624.</td></tr>
   <tr><td>2.6.4</td><td>Ribbon: an add-on that has its own place in a tab of Power PDF, such as Smart Accessibility in the Accessibility tab, keeps that place after its next update.</td></tr>
   <tr><td>2.6.3</td><td>Store updates: when an update of the Add-on Store could not be installed, it now tells you once at the next start why, for example a cancelled Windows confirmation, and shows the reason next to the update. An update that needs a newer Power PDF is no longer offered.</td></tr>
   <tr><td>2.6.2</td><td>Search: the Add-on Store, its Updates button and the add-on help can now be found in the search box at the top right of Power PDF. Small fixes for more stable operation.</td></tr>
@@ -486,6 +487,6 @@ a { color: var(--head); }
   <tr><td>0.5.0</td><td>Ratings, problem reports, screenshots.</td></tr>
   <tr><td>0.4.0</td><td>Modern store window.</td></tr>
 </table>
-<p>Add-on Store 2.6.4 · Tungsten Automation · This manual describes the client for Tungsten Power PDF.</p>
+<p>Add-on Store 2.6.5 · Tungsten Automation · This manual describes the client for Tungsten Power PDF.</p>
 </body>
 </html>

@@ -1046,6 +1046,8 @@ catalog.
 
 **Accessibility tab from the add-on's own layout (client 2.6.4, Dec 9, 2026):** `fplayout::AddonGroupsFrom` reads an add-on's group from `<toolbar name="FeaturePack">` and from `<toolbar name="tool::accessibility">` (server S2.8.15). A fresh Power PDF 2026.4 profile has no user layout file and takes the add-on's layout as it is; where a profile keeps one (updated from 2025), `EnsureAccessGroup` still puts the group into the Accessibility tab. Test: section 12 of `client/tests/layout_access_test.cpp`. Open: on a fresh 2026.4 profile the other layout repairs (tab order, "Updates" group) have no file to work on either.
 
+**Self-update 1624 when Windows and Power PDF share a language (client 2.6.5, Dec 9, 2026):** with a language in the MSI's summary template, msiexec applies the embedded transform of the Windows display language by itself ("Looking for storage transform: 1031"). The self-update passes Power PDF's language as `TRANSFORMS=:<LCID>`; when both were the same and not English, msiexec opened the same storage a second time (error 2203, STG_E_ACCESSDENIED) and stopped with 1624. Seen on a German Windows with German Power PDF, reproduced with an administrative install of a test MSI. `build_msi.py` now writes the template `x64;1033` and keeps all transforms embedded, so every client (also 2.6.4 and older, which write the update command) applies exactly one transform. Started by hand the MSI shows English dialogs unless `TRANSFORMS=:<LCID>` is given.
+
 **Available updates (client 1.9.0):**
 - The Help tab group is now `AddonStore::Help` (new atoms; the C1.7.0 group
   `AddonStore::Updates` is removed from the user layout) and always there

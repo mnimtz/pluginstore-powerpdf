@@ -97,7 +97,7 @@
   <li>Lees de licentie, vink <b>Ik accepteer de licentie</b> aan en kies <b>Installeren</b>. Windows vraagt eenmaal om beheerdersrechten.</li>
   <li>Start Power PDF. Het lint toont het tabblad <b>Store</b> met de knop <b>Add-on Store</b>.</li>
 </ol>
-<p>De installatie vindt Power PDF zelf (via <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, anders via App Paths) en installeert in de map <code>bin\Plug-Ins</code> daarvan. Als Power PDF nog actief is, biedt de installatie aan het te sluiten en daarna opnieuw te starten. De installatie is beschikbaar in alle 21 talen van Power PDF; Windows kiest de taal van de gebruiker.</p>
+<p>De installatie vindt Power PDF zelf (via <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, anders via App Paths) en installeert in de map <code>bin\Plug-Ins</code> daarvan. Als Power PDF nog actief is, biedt de installatie aan het te sluiten en daarna opnieuw te starten. De installatie is beschikbaar in alle 21 talen van Power PDF; Handmatig gestart toont ze haar vensters in het Engels, met <code>TRANSFORMS=:&lt;LCID&gt;</code> in een andere taal; de update vanuit de store kiest de taal van Power PDF.</p>
 <h2>Verwijderen</h2>
 <p>Verwijder <b>Add-on Store for Tungsten Power PDF</b> via Windows-instellingen, Apps, Geïnstalleerde apps. De installatie verwijdert alleen de eigen bestanden van de store; add-ons die u hebt geïnstalleerd, blijven in Power PDF. Verwijder ze eerst in het storevenster als u ze niet meer nodig hebt.</p>
 
@@ -464,6 +464,7 @@
 <h1>19 Versiegeschiedenis</h1>
 <table>
   <tr><th>Versie</th><th>Wat is er nieuw</th></tr>
+  <tr><td>2.6.5</td><td>Het bijwerken van de Add-on Store werkt weer als Windows en Power PDF dezelfde taal gebruiken, bijvoorbeeld Nederlands. Voorheen stopte de update met code 1624.</td></tr>
   <tr><td>2.6.4</td><td>Lint: een add-on met een eigen plek op een tabblad van Power PDF, zoals Smart Accessibility op het tabblad Toegankelijkheid, houdt die plek ook na de volgende update.</td></tr>
   <tr><td>2.6.3</td><td>Store-updates: als een update van de Add-on Store niet kon worden geïnstalleerd, vertelt hij u nu bij de volgende start één keer waarom, bijvoorbeeld een geannuleerde Windows-bevestiging, en toont hij de reden bij de update. Een update die een nieuwere Power PDF nodig heeft, wordt niet meer aangeboden.</td></tr>
   <tr><td>2.6.2</td><td>Zoeken: de Add-on Store, de knop voor updates en de hulp bij add-ons vindt u nu ook via het zoekvak rechtsboven in Power PDF. Kleine correcties voor een stabielere werking.</td></tr>

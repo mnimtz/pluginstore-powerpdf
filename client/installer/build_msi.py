@@ -7,8 +7,11 @@
 2. language transforms of the 15 other languages against the English MSI
    (torch -t language),
 3. the transforms embedded into the English MSI as sub-storages named by
-   their LCID, and the summary information lists all languages, so Windows
-   applies the user's language, and msiexec TRANSFORMS=:<LCID> picks one.
+   their LCID; msiexec TRANSFORMS=:<LCID> picks one. The summary information
+   lists only 1033 (C2.6.5): with a language in that list msiexec applies the
+   transform of the Windows display language by itself, and the self-update,
+   which passes Power PDF's language, then opened the same storage twice
+   (error 2203, exit code 1624) whenever both languages were the same.
 
 Output: installer/Release/PluginStore-<version>.msi and PluginStore.msi.
 Needs the WiX v3 binaries in C:\\Claude\\Tools\\wix314.
@@ -95,7 +98,8 @@ def main():
         view.Modify(msilib.MSIMODIFY_ASSIGN, rec)
     view.Close()
     si = db.GetSummaryInformation(1)
-    si.SetProperty(msilib.PID_TEMPLATE, 'x64;' + ','.join(str(l) for l, _ in [(1033, '')] + transforms))
+    # C2.6.5: only 1033, see the header: no automatic language, the transforms stay embedded
+    si.SetProperty(msilib.PID_TEMPLATE, 'x64;1033')
     si.Persist()
     db.Commit()
     del si, view, db   # every handle closed, or signtool finds the MSI still open

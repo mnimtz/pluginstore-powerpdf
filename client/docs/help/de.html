@@ -82,7 +82,7 @@ a { color: var(--head); }
   <li>Die Lizenz lesen, <b>Ich stimme der Lizenz zu</b> ankreuzen und <b>Installieren</b> wählen. Windows fragt einmal nach Administratorrechten.</li>
   <li>Power PDF starten. Im Menüband erscheint das Register <b>Store</b> mit dem Knopf <b>Add-on Store</b>.</li>
 </ol>
-<p>Das Setup findet Power PDF selbst (über <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, ersatzweise über App Paths) und installiert in dessen Ordner <code>bin\Plug-Ins</code>. Läuft Power PDF noch, bietet das Setup an, es zu schließen und danach wieder zu starten. Das Setup gibt es in allen 21 Sprachen von Power PDF; Windows wählt die Sprache des Benutzers.</p>
+<p>Das Setup findet Power PDF selbst (über <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, ersatzweise über App Paths) und installiert in dessen Ordner <code>bin\Plug-Ins</code>. Läuft Power PDF noch, bietet das Setup an, es zu schließen und danach wieder zu starten. Das Setup gibt es in allen 21 Sprachen von Power PDF; Von Hand gestartet zeigt es seine Dialoge auf Englisch, mit <code>TRANSFORMS=:&lt;LCID&gt;</code> in einer anderen Sprache; das Update aus dem Store wählt die Sprache von Power PDF.</p>
 <h2 id="requirements-and-installation-removing-it">Entfernen</h2>
 <p>Entfernen Sie <b>Add-on Store for Tungsten Power PDF</b> unter Windows-Einstellungen, Apps, Installierte Apps. Das Setup entfernt nur die eigenen Dateien des Store; Add-ons, die Sie installiert haben, bleiben in Power PDF. Entfernen Sie sie vorher im Store-Fenster, wenn Sie sie nicht mehr brauchen.</p>
 
@@ -240,7 +240,7 @@ a { color: var(--head); }
   <tr><td>Einmal auf jedes neue Update hinweisen</td><td>Der einmalige Hinweis aus Kapitel <a href="#updates">Updates</a> (Standard: an).</td></tr>
   <tr><td>Ausführliches Protokoll</td><td>Schreibt mehr Einzelheiten in <code>%TEMP%\PluginStore.log</code>, für die Fehlersuche.</td></tr>
 </table>
-<p>Unten steht die Version des Client, zum Beispiel „Add-on-Store-Client Version 2.6.4“.</p>
+<p>Unten steht die Version des Client, zum Beispiel „Add-on-Store-Client Version 2.6.5“.</p>
 
 <h1 id="links-from-the-website-manual-installation">Links von der Website, manuelle Installation</h1>
 <h2 id="links-from-the-website-manual-installation-install-in-power-pdf">„In Power PDF installieren“</h2>
@@ -306,7 +306,7 @@ a { color: var(--head); }
 <h2 id="for-administrators-privacy">Datenschutz</h2>
 <p>Der Client sendet keine Dokumente und keine Namen von Benutzern oder Computern. Mit jeder Anfrage gehen technische Angaben an den Store-Server:</p>
 <ul>
-  <li>die Programmkennung mit den Versionen von Client, Power PDF und Windows und der Prozessorarchitektur, zum Beispiel <code>AddonStore-PowerPDF/2.6.4 (PowerPDF …; Windows …; x64)</code>;</li>
+  <li>die Programmkennung mit den Versionen von Client, Power PDF und Windows und der Prozessorarchitektur, zum Beispiel <code>AddonStore-PowerPDF/2.6.5 (PowerPDF …; Windows …; x64)</code>;</li>
   <li>die Lizenzart von Power PDF (<code>cloud</code>, <code>serial</code> oder <code>unknown</code>), damit der Store prüfen kann, ob er genutzt werden darf;</li>
   <li>nur mit Kundencode: die Codes und eine zufällige Installationskennung dieses Benutzers; der Server speichert nur einen Prüfwert davon je Lieferung.</li>
 </ul>
@@ -449,6 +449,7 @@ a { color: var(--head); }
 <h1 id="version-history">Versionsgeschichte</h1>
 <table>
   <tr><th>Version</th><th>Was ist neu</th></tr>
+  <tr><td>2.6.5</td><td>Das Aktualisieren des Add-on Store klappt wieder, wenn Windows und Power PDF dieselbe Sprache haben, zum Beispiel Deutsch. Bisher brach das Update mit Code 1624 ab.</td></tr>
   <tr><td>2.6.4</td><td>Menüband: Ein Add-on mit eigenem Platz in einem Register von Power PDF, etwa Smart Accessibility im Register Barrierefreiheit, behält diesen Platz auch nach seinem nächsten Update.</td></tr>
   <tr><td>2.6.3</td><td>Store-Updates: Konnte ein Update des Add-on Store nicht installiert werden, sagt er Ihnen jetzt beim nächsten Start einmal, warum, zum Beispiel wegen einer abgebrochenen Windows-Bestätigung, und zeigt den Grund beim Update an. Ein Update, das ein neueres Power PDF braucht, wird nicht mehr angeboten.</td></tr>
   <tr><td>2.6.2</td><td>Suche: Den Add-on Store, seinen Knopf für Updates und die Add-on-Hilfe finden Sie jetzt auch über das Suchfeld oben rechts in Power PDF. Kleine Korrekturen für einen stabileren Betrieb.</td></tr>
@@ -486,6 +487,6 @@ a { color: var(--head); }
   <tr><td>0.5.0</td><td>Bewertungen, Problem melden, Bildschirmfotos.</td></tr>
   <tr><td>0.4.0</td><td>Modernes Store-Fenster.</td></tr>
 </table>
-<p>Add-on Store 2.6.4 · Tungsten Automation · Dieses Handbuch beschreibt den Client für Tungsten Power PDF.</p>
+<p>Add-on Store 2.6.5 · Tungsten Automation · Dieses Handbuch beschreibt den Client für Tungsten Power PDF.</p>
 </body>
 </html>

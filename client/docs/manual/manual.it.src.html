@@ -97,7 +97,7 @@
   <li>Leggi la licenza, seleziona <b>Accetto la licenza</b> e scegli <b>Installa</b>. Windows chiede una sola volta i diritti di amministratore.</li>
   <li>Avvia Power PDF. La barra multifunzione mostra la scheda <b>Store</b> con il pulsante <b>Add-on Store</b>.</li>
 </ol>
-<p>L’installazione trova Power PDF da sola (tramite <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, altrimenti tramite App Paths) e installa nella sua cartella <code>bin\Plug-Ins</code>. Se Power PDF è ancora in esecuzione, l’installazione propone di chiuderlo e di riavviarlo al termine. L’installazione è disponibile in tutte le 21 lingue di Power PDF; Windows sceglie la lingua dell’utente.</p>
+<p>L’installazione trova Power PDF da sola (tramite <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, altrimenti tramite App Paths) e installa nella sua cartella <code>bin\Plug-Ins</code>. Se Power PDF è ancora in esecuzione, l’installazione propone di chiuderlo e di riavviarlo al termine. L’installazione è disponibile in tutte le 21 lingue di Power PDF; Avviata a mano mostra le finestre in inglese, con <code>TRANSFORMS=:&lt;LCID&gt;</code> in un’altra lingua; l’aggiornamento dallo store sceglie la lingua di Power PDF.</p>
 <h2>Disinstallazione</h2>
 <p>Rimuovi <b>Add-on Store for Tungsten Power PDF</b> in Impostazioni di Windows, App, App installate. L’installazione rimuove solo i file propri dello store; i componenti aggiuntivi che hai installato restano in Power PDF. Se non ti servono più, rimuovili prima nella finestra dello store.</p>
 
@@ -464,6 +464,7 @@
 <h1>19 Cronologia delle versioni</h1>
 <table>
   <tr><th>Versione</th><th>Novità</th></tr>
+  <tr><td>2.6.5</td><td>L'aggiornamento dell'Add-on Store funziona di nuovo quando Windows e Power PDF usano la stessa lingua, ad esempio l'italiano. Prima l'aggiornamento si interrompeva con il codice 1624.</td></tr>
   <tr><td>2.6.4</td><td>Barra multifunzione: un add-on con un proprio posto in una scheda di Power PDF, come Smart Accessibility nella scheda Accessibilità, lo mantiene anche dopo il prossimo aggiornamento.</td></tr>
   <tr><td>2.6.3</td><td>Aggiornamenti dello store: se un aggiornamento dell'Add-on Store non è stato installato, ora al successivo avvio viene indicato una volta il motivo, ad esempio una conferma di Windows annullata, e il motivo compare accanto all'aggiornamento. Un aggiornamento che richiede un Power PDF più recente non viene più proposto.</td></tr>
   <tr><td>2.6.2</td><td>Ricerca: l'Add-on Store, il suo pulsante degli aggiornamenti e la guida dei componenti aggiuntivi si trovano ora anche tramite la casella di ricerca in alto a destra in Power PDF. Piccole correzioni per un funzionamento più stabile.</td></tr>

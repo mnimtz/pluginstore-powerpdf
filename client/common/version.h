@@ -5,6 +5,6 @@
 
 #define FP_VERSION_MAJOR 2
 #define FP_VERSION_MINOR 6
-#define FP_VERSION_PATCH 4
-#define FP_VERSION_W  L"2.6.4"
-#define FP_VERSION_A   "2.6.4"
+#define FP_VERSION_PATCH 5
+#define FP_VERSION_W  L"2.6.5"
+#define FP_VERSION_A   "2.6.5"

@@ -97,7 +97,7 @@
   <li>Lisez la licence, cochez <b>J'accepte la licence</b> et choisissez <b>Installer</b>. Windows vous demande une seule fois des droits d’administrateur.</li>
   <li>Démarrez Power PDF. Le ruban affiche l’onglet <b>Store</b> avec le bouton <b>Add-on Store</b>.</li>
 </ol>
-<p>Le programme d’installation trouve Power PDF tout seul (via <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, sinon via App Paths) et s’installe dans son dossier <code>bin\Plug-Ins</code>. Si Power PDF est encore ouvert, le programme d’installation propose de le fermer puis de le redémarrer ensuite. Le programme d’installation existe dans les 21 langues de Power PDF ; Windows choisit la langue de l’utilisateur.</p>
+<p>Le programme d’installation trouve Power PDF tout seul (via <code>HKLM\SOFTWARE\Kofax\PDF\V1</code>, sinon via App Paths) et s’installe dans son dossier <code>bin\Plug-Ins</code>. Si Power PDF est encore ouvert, le programme d’installation propose de le fermer puis de le redémarrer ensuite. Le programme d’installation existe dans les 21 langues de Power PDF ; Lancé manuellement, il affiche ses boîtes de dialogue en anglais, ou dans une autre langue avec <code>TRANSFORMS=:&lt;LCID&gt;</code> ; la mise à jour depuis le store choisit la langue de Power PDF.</p>
 <h2>Désinstallation</h2>
 <p>Supprimez <b>Add-on Store for Tungsten Power PDF</b> dans les Paramètres de Windows, sous Applications, Applications installées. Le programme d’installation ne supprime que les fichiers propres au store ; les modules que vous avez installés restent dans Power PDF. Supprimez-les d’abord dans la fenêtre du store si vous n’en avez plus besoin.</p>
 
@@ -464,6 +464,7 @@
 <h1>19 Historique des versions</h1>
 <table>
   <tr><th>Version</th><th>Nouveautés</th></tr>
+  <tr><td>2.6.5</td><td>La mise à jour de l'Add-on Store fonctionne de nouveau lorsque Windows et Power PDF utilisent la même langue, par exemple le français. Auparavant, elle s'arrêtait avec le code 1624.</td></tr>
   <tr><td>2.6.4</td><td>Ruban : un add-on qui a sa propre place dans un onglet de Power PDF, comme Smart Accessibility dans l'onglet Accessibilité, la conserve après sa prochaine mise à jour.</td></tr>
   <tr><td>2.6.3</td><td>Mises à jour du store : lorsqu'une mise à jour de l'Add-on Store n'a pas pu être installée, il vous indique désormais une fois au démarrage suivant pourquoi, par exemple une confirmation Windows annulée, et affiche la raison à côté de la mise à jour. Une mise à jour qui exige un Power PDF plus récent n'est plus proposée.</td></tr>
   <tr><td>2.6.2</td><td>Recherche : l'Add-on Store, son bouton des mises à jour et l'aide des add-ons se trouvent désormais aussi via la zone de recherche en haut à droite de Power PDF. Petites corrections pour un fonctionnement plus stable.</td></tr>
