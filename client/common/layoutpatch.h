@@ -673,13 +673,20 @@ inline std::wstring LayoutName(const std::wstring& text)
     return gt == std::wstring::npos ? std::wstring() : AttrIn(text, p, gt, L"name");
 }
 
-// The groups an add-on's own layout puts on the shared tab.
+// The groups an add-on's own layout puts on the shared tab or (C2.6.4) on Power PDF's Accessibility tab.
+// C2.6.4: a fresh Power PDF 2026.4 profile has no user layout file; the host builds the ribbon from the
+// template plus every add-on's own layout at each start, so an approved add-on now names tool::accessibility
+// itself. Where a user layout file exists (profiles from 2025 and older) the host never merges into that
+// built-in tab, and the store still puts the group there (EnsureAccessGroup).
 inline void AddonGroupsFrom(const std::wstring& text, std::vector<AddonGroup>& out)
 {
-    size_t tb = text.find(L"<toolbar name=\"FeaturePack\"");
-    if (tb == std::wstring::npos) return;
+    static const wchar_t* const kTabs[] = { L"<toolbar name=\"FeaturePack\"", L"<toolbar name=\"tool::accessibility\"" };
+    for (const wchar_t* tab : kTabs)
+    {
+    size_t tb = text.find(tab);
+    if (tb == std::wstring::npos) continue;
     size_t tbEnd = text.find(L"</toolbar>", tb);
-    if (tbEnd == std::wstring::npos) return;
+    if (tbEnd == std::wstring::npos) continue;
     for (size_t g = text.find(L"<PFFGroup", tb); g != std::wstring::npos && g < tbEnd; g = text.find(L"<PFFGroup", g + 1))
     {
         size_t gt = text.find(L'>', g);
@@ -701,6 +708,7 @@ inline void AddonGroupsFrom(const std::wstring& text, std::vector<AddonGroup>& o
             ag.modes.push_back(m);
         }
         if (!ag.buttons.empty() && out.size() < 200) out.push_back(ag);
+    }
     }
 }
 

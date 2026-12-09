@@ -255,6 +255,35 @@ int wmain(int, wchar_t** argv)
     ApplyButtons(base + L"\\missing", regKey);
     CHECK(Count(ReadLayout(), kGrp) == 1);
 
+    // 12. C2.6.4: the add-on names tool::accessibility in its own layout (a fresh Power PDF 2026.4 profile has
+    // no user layout file and takes the add-on's layout as it is); where a user file exists the store still
+    // puts the group there, and never on the shared tab
+    {
+        std::vector<AddonGroup> got;
+        AddonGroupsFrom(L"<toolbar name=\"tool::accessibility\"><PFFGroup name=\"FeaturePack::A\"><PFFButton name=\"FeaturePack::A::B\" IconMode=\"4\"/>"
+                        L"<PFFButton name=\"FeaturePack::A::C\"/></PFFGroup></toolbar>", got);
+        CHECK(got.size() == 1 && got[0].name == L"FeaturePack::A" && got[0].buttons.size() == 2 && got[0].modes[1] == L"4");
+        got.clear();
+        AddonGroupsFrom(L"<toolbar name=\"tool::accessibility\"><PFFGroup name=\"group::accessibility::fonts\"><PFFButton name=\"x::y\"/></PFFGroup></toolbar>", got);
+        CHECK(got.empty());   // only checked store atoms, never Power PDF's own groups
+    }
+    std::string accLayout = ownLayout;
+    accLayout.replace(accLayout.find("<toolbar name=\"FeaturePack\" shortKey=\"U\">"), 41, "<toolbar name=\"tool::accessibility\">");
+    CreateDirectoryW((plugins + L"\\AccessibilityReview").c_str(), NULL);
+    CreateDirectoryW((plugins + L"\\AccessibilityReview\\UILayout").c_str(), NULL);
+    CHECK(WriteFileW(plugins + L"\\AccessibilityReview.zxt", "MZ"));
+    CHECK(WriteFileW(plugins + L"\\AccessibilityReview\\manifest.json", "{\"id\":\"com.tungsten.accessibilityreview\",\"version\":\"0.5.5\",\"ribbonTab\":\"accessibility\"}"));
+    CHECK(WriteFileW(plugins + L"\\AccessibilityReview\\UILayout\\Publish Mode.xml", accLayout));
+    const std::wstring fresh = kHead + kAccess + kShared0 + kSharedEnd + kTail;
+    std::string f16("\xFF\xFE", 2);
+    f16.append((const char*)fresh.c_str(), fresh.size() * sizeof(wchar_t));
+    CHECK(WriteFileW(layoutDir + L"\\Publish.xml", f16));
+    CHECK(ApplyButtons(plugins, regKey, L"AccessibilityReview") == 1);   // as right after an installation
+    live = ReadLayout();
+    CHECK(InTab(live, kAccessToolbar, kGrp) != std::wstring::npos && Count(live, kGrp) == 1);
+    CHECK(Count(live, L"<PFFButton name=\"FeaturePack::AccessibilityReview::") == 4);
+    CHECK(ApplyButtons(plugins, regKey) == 0);
+
     RegDeleteTreeW(HKEY_CURRENT_USER, regKey);
     RemoveTree(base);
 
