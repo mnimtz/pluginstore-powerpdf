@@ -1,2 +1,2 @@
-e38a59b8f049b8e1adc79eecd8c72439dab5948fde12cd29ba8c7a2f88357659  com.tungsten.pluginstore-2.6.3.ppak
-2d58ef5f71d9051f8907338c237957074b584d203fa03c77585c9060455fdeab  com.tungsten.pluginstore-2.6.3.source.zip
+1e92138736d54ccf0d6445ab24e48a910a605937acb9b5a167551626a54db703  com.tungsten.pluginstore-2.6.4.ppak
+dd453e4d3e05a41731517f8cd51559708e9fc7c8f6c8a95213150dc05b6c8e07  com.tungsten.pluginstore-2.6.4.source.zip
